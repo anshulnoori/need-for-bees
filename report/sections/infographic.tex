@@ -1,0 +1,5 @@
+% Requirement 4: the one-page infographic, built from ../infographic.tex. HiMCM
+% requires it inside the PDF.
+\IfFileExists{build/infographic.pdf}{%
+  \includepdf[pages=1, addtotoc={1, section, 1, Infographic, sec:infographic}]{build/infographic.pdf}%
+}{\section*{Infographic}\fillin{Build infographic.tex first (latexmk does this).}}

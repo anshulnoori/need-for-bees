@@ -1,0 +1,76 @@
+% HiMCM 2022 Problem A: The Need for Bees.
+% Build: `latexmk` in this directory (or `nix build .#report` from the repo root).
+% Section files are in sections/; figures written by `uv run bees` are in figures/.
+\documentclass[11pt]{article}
+
+\usepackage[letterpaper, margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{pdfpages}
+\usepackage[backend=biber, style=numeric-comp, sorting=none]{biblatex}
+\addbibresource{refs.bib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+
+\input{preamble/macros}
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny,
+  showstringspaces=false,
+}
+\input{preamble/pagelimits}
+
+\title{The Need for Bees}
+\newcommand{\teamid}{\fillin{Team number}}
+
+\begin{document}
+
+\input{sections/cover}
+
+\pagelimitstart{ai}
+\input{sections/ai-use}
+\pagelimitend{ai}{0}{1}{AI Use Statement}
+\clearpage
+
+\pagelimitstart{summary}
+\input{sections/summary}
+\pagelimitend{summary}{0}{1}{Executive Summary}
+\clearpage
+
+\tableofcontents
+\clearpage
+
+% Main report: about 8-20 pages, 20 at most (teacher's rule).
+\pagelimitstart{main}
+\input{sections/introduction}
+\input{sections/assumptions}
+\input{sections/colony-model}
+\input{sections/sensitivity}
+\input{sections/pollination}
+\input{sections/strengths-weaknesses}
+\input{sections/conclusion}
+\pagelimitend{main}{8}{20}{Main report}
+\clearpage
+
+\input{sections/infographic}
+
+\printbibliography[heading=bibintoc, title=References]
+
+\appendix
+\input{sections/appendix-code}
+
+\totalpagelimit{25}{HiMCM PDF (all pages)}
+\end{document}

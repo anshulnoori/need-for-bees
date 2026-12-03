@@ -1,0 +1,57 @@
+% Requirement 4: a non-technical, one-page blog post or infographic for a website.
+% latexmk builds it before main.tex, which includes it as a page.
+% Write for a general reader: no equations, short sentences, numbers with units.
+\documentclass[11pt]{article}
+
+\usepackage[letterpaper, margin=0.6in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage[skins, raster]{tcolorbox}
+\usepackage{xcolor}
+
+\input{preamble/macros}
+
+\definecolor{honey}{HTML}{F2A900}
+\definecolor{comb}{HTML}{3B2F2F}
+\tcbset{
+  panel/.style={colback=honey!8, colframe=honey, coltitle=comb, fonttitle=\bfseries\large,
+    boxrule=1pt, arc=3mm, left=2mm, right=2mm},
+}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=comb, colframe=comb, coltext=white, halign=center]
+  {\Huge\bfseries The Need for Bees\par}
+  \vspace{2pt}
+  {\large \fillin{One-line hook, e.g.\ how much of our food depends on bees}\par}
+\end{tcolorbox}
+
+\begin{tcbraster}[raster columns=2, raster equal height=rows, raster column skip=4mm, raster row skip=4mm]
+  \begin{tcolorbox}[panel, title={A Colony's Year}]
+    \centering\figureorplaceholder{populations}{\linewidth}\par\raggedright
+    \fillin{One or two sentences: winter low, summer peak.}
+  \end{tcolorbox}
+  \begin{tcolorbox}[panel, title={Life of a Worker Bee}]
+    \fillin{Egg to adult in 21 days, hive bee then forager, summer vs.\ winter lifespans.}
+  \end{tcolorbox}
+  \begin{tcolorbox}[panel, title={What Hurts Colonies Most}]
+    \centering\figureorplaceholder{elasticities}{\linewidth}\par\raggedright
+    \fillin{The top factors from the sensitivity analysis, in plain words.}
+  \end{tcolorbox}
+  \begin{tcolorbox}[panel, title={How Many Hives for 20 Acres?}]
+    {\Huge\bfseries \fillin{N}} hives \par
+    \fillin{For which crop, and what that number depends on.}
+  \end{tcolorbox}
+\end{tcbraster}
+
+\begin{tcolorbox}[panel, title={How You Can Help}]
+  \fillin{Two or three practical actions for readers.}
+\end{tcolorbox}
+
+\vfill
+{\footnotesize Sources: \fillin{short source list}. Team \fillin{Team number}, 2022 HiMCM Problem A.}
+
+\end{document}

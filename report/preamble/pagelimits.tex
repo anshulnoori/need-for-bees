@@ -1,0 +1,33 @@
+% Page-limit checks. Each part is measured in physical pages from the previous
+% LaTeX run, so the counts settle once latexmk finishes. Parts outside their
+% limits print a "Page limit" warning in the log and at the end of the build.
+\usepackage{zref-abspage, zref-user, zref-lastpage}
+
+\makeatletter
+\newcommand{\pagelimitstart}[1]{\zlabel{pagelimit-#1-start}}
+
+% \pagelimitend{label}{min pages}{max pages}{name}
+\newcommand{\pagelimitend}[4]{%
+  \zlabel{pagelimit-#1-end}%
+  \begingroup
+  \count@=\numexpr\zref@extractdefault{pagelimit-#1-end}{abspage}{0}%
+    - \zref@extractdefault{pagelimit-#1-start}{abspage}{0} + 1\relax
+  \ifnum\count@>#3\relax
+    \PackageWarningNoLine{pagelimits}{Page limit: #4 is \the\count@\space pages; the limit is #3}%
+  \fi
+  \ifnum\count@<#2\relax
+    \PackageWarningNoLine{pagelimits}{Page limit: #4 is \the\count@\space pages; aim for at least #2}%
+  \fi
+  \endgroup
+}
+
+% \totalpagelimit{max pages}{name}
+\newcommand{\totalpagelimit}[2]{%
+  \begingroup
+  \count@=\zref@extractdefault{LastPage}{abspage}{0}\relax
+  \ifnum\count@>#1\relax
+    \PackageWarningNoLine{pagelimits}{Page limit: #2 is \the\count@\space pages; the limit is #1}%
+  \fi
+  \endgroup
+}
+\makeatother
