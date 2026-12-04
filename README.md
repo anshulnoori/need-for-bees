@@ -7,22 +7,25 @@ Our solution to [2022 HiMCM Problem A: The Need for Bees](https://www.contest.co
 3. the number of hives needed to pollinate a 20-acre (81,000 m²) field;
 4. a one-page infographic.
 
-The colony model is built from the variables of Torres, Ricoy & Roybal (2015),
-"[Modeling Honey Bee Populations](https://doi.org/10.1371/journal.pone.0130966)",
-_PLoS ONE_ 10(7): e0130966. The code uses the paper's names (`E0`, `B_i`,
-`S_forager`, `n_hive`, ...) so each line can be traced to an equation or table.
+Our colony model is the one from our whiteboard: buckets of eggs, larvae, pupae,
+workers, and foragers, stepped one day at a time. It is inspired by Torres, Ricoy &
+Roybal (2015), "[Modeling Honey Bee Populations](https://doi.org/10.1371/journal.pone.0130966)",
+_PLoS ONE_ 10(7): e0130966, and takes its default values from that paper.
+[`MODEL.md`](MODEL.md) explains every equation.
 
 ## Status
 
-The model is ours to write. Every function that does math raises
-`NotImplementedError` and its docstring says what it must return and which part of
-the paper it comes from. The tests already describe correct answers and are skipped
-until the function they call is written.
+The colony model ([`colony.py`](src/beemodel/colony.py)) and its graphs work. It is
+not calibrated yet: see MODEL.md section 6. The other functions that raise
+`NotImplementedError` are still to write; their tests are skipped until then.
+`castes.py`, `steady_state.py`, and `transient.py` are stubs for the full Torres
+model, which our model replaces. Keep them only if you want to compare the two.
 
 | File | What goes in it | Paper |
 | --- | --- | --- |
-| [`parameters.py`](src/beemodel/parameters.py) | All inputs with default values (done; check each) | Tables 2, 3, 6 |
-| [`season.py`](src/beemodel/season.py) | `s(t)`, `B0(t)`: seasonal egg laying | Eqs 14, 32 |
+| [`colony.py`](src/beemodel/colony.py) | Our model: buckets stepped day by day (done) | Tables 2, 3; Sec. 3 |
+| [`season.py`](src/beemodel/season.py) | `s(t)`, `B0(t)`: seasonal egg laying (done) | Eqs 14, 32 |
+| [`parameters.py`](src/beemodel/parameters.py) | Torres-model inputs, crop data (done; check each) | Tables 2, 3, 6 |
 | [`castes.py`](src/beemodel/castes.py) | `caste_totals`: sum age classes into E, L, P, N, Q, H, F | Table 7, Eq 16 |
 | [`steady_state.py`](src/beemodel/steady_state.py) | `steady_state`: long-run colony from geometric series | Section 1 |
 | [`transient.py`](src/beemodel/transient.py) | `derivatives`, `simulate`: the colony over time | Section 2 |
@@ -30,8 +33,7 @@ until the function they call is written.
 | [`pollination.py`](src/beemodel/pollination.py) | `hives_needed` for the 20-acre field | — |
 | [`plotting.py`](src/beemodel/plotting.py), [`cli.py`](src/beemodel/cli.py) | Figures for the report (done) | — |
 
-Suggested order: `s` and `B0`, then `caste_totals` and `steady_state` (the tests
-check them against Table 4 of the paper), then `transient.py`, then the rest.
+Next: calibrate the colony model, then write `sensitivity.py` and `pollination.py`.
 
 ## Setup
 
