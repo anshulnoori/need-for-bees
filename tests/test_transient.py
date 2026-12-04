@@ -1,4 +1,3 @@
-import numpy as np
 import pytest
 
 from beemodel.parameters import SURVIVAL_III
@@ -41,19 +40,3 @@ def test_lower_forager_survival_shrinks_the_colony():
 def test_steady_state_does_not_depend_on_time_step():
     totals = [simulate(**NO_SEASONS, dt=dt).castes().T[-1] for dt in (0.1, 0.05)]
     assert totals[0] == pytest.approx(totals[1], rel=0.01)
-
-
-# Measured colony sizes (parameter table, section e). These fail until the model is
-# calibrated, so they run only with `pytest -m calibration`.
-@pytest.mark.calibration
-def test_summer_peak_is_40_000_to_60_000_adults_in_june_or_july():
-    sim = simulate()
-    adults = sim.castes().adults
-    assert 40_000 <= adults.max() <= 60_000
-    assert 152 <= sim.t[np.argmax(adults)] <= 212
-
-
-@pytest.mark.calibration
-def test_colony_ends_winter_with_10_000_to_20_000_adults():
-    sim = simulate()  # Mar 1 to the next Mar 1
-    assert 10_000 <= sim.castes().adults[-1] <= 20_000

@@ -6,18 +6,17 @@ Each step is skipped with a message until the functions it calls are written.
 import traceback
 
 from beemodel import plotting
-from beemodel.parameters import ALMOND, FIELD_ACRES, Parameters
+from beemodel.colony import ColonyParams, simulate
+from beemodel.parameters import ALMOND, FIELD_ACRES
 from beemodel.pollination import hives_needed
 from beemodel.sensitivity import elasticities
-from beemodel.transient import foragers_on_day, peak_adults, simulate
 
 # Inputs for the sensitivity analysis, by their names in Parameters. Elasticity scales
 # an input by 1 +/- step, which does not suit every input:
-#   - survival rates S near 1 (S_pupae = 0.999) would go above 1; mortality m = 1 - S
-#     scales without that problem, so consider elasticities of m instead;
-#   - drone_frac has base value 0, and n_egg..n_forager must be whole days;
-#     vary those over a range of values instead.
-SENSITIVITY_INPUTS = ["E0", "p", "alpha", "R_LH_healthy", "R_FH_healthy"]
+#   - survival rates S near 1 (S_p = 0.999) would go above 1; the death rate D = 1 - S
+#     scales without that problem, so consider elasticities of D instead;
+#   - stage lengths t_e, t_l, ... must be whole days; vary those over a range instead.
+SENSITIVITY_INPUTS = ["E_max", "S_e", "S_l", "S_w", "S_f"]
 
 # Day of year whose forager count is used for the hive estimate. May 1 matches the
 # parameter table's example; choose the bloom date of the crop you model.
@@ -30,18 +29,22 @@ def _missing(error: NotImplementedError) -> str:
 
 
 def main() -> None:
-    p = Parameters()
+    p = ColonyParams()
+    run = simulate(p)
+    i = int(run.adults.argmax())
+    print(f"Peak adults: {run.adults[i]:,.0f} on day {run.day[i]}")
+    print(f"Adults at the end (day {run.day[-1]}): {run.adults[-1]:,.0f}")
+    for name, fig in [
+        ("populations", plotting.plot_populations(run)),
+        ("stages", plotting.plot_stages(run)),
+    ]:
+        print(f"Wrote {plotting.save(fig, name)}")
+
+    def peak_adults(q: ColonyParams) -> float:
+        return float(simulate(q).adults.max())
 
     try:
-        sim = simulate(p)
-        print(f"Peak adults: {peak_adults(sim):,.0f}")
-        print(f"Wrote {plotting.save(plotting.plot_populations(sim), 'populations')}")
-    except NotImplementedError as e:
-        print(f"Skipped the population run: {_missing(e)}() is not written yet.")
-        return
-
-    try:
-        values = elasticities(lambda q: peak_adults(simulate(q)), SENSITIVITY_INPUTS, p=p)
+        values = elasticities(peak_adults, SENSITIVITY_INPUTS, p=p)
         fig = plotting.plot_elasticities(values, "peak adults")
         print(f"Wrote {plotting.save(fig, 'elasticities')}")
     except NotImplementedError as e:
@@ -49,7 +52,7 @@ def main() -> None:
 
     try:
         hives = hives_needed(
-            foragers_per_hive=foragers_on_day(sim, BLOOM_DAY),
+            foragers_per_hive=float(run.P_f[list(run.day).index(BLOOM_DAY)]),
             flowers_per_acre=ALMOND.flowers_per_acre,
             acres=FIELD_ACRES,
             visits_per_flower=ALMOND.visits_per_flower,

@@ -9,7 +9,7 @@ matplotlib.use("Agg")  # write files only; no window
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.figure import Figure  # noqa: E402
 
-from beemodel.transient import Simulation  # noqa: E402
+from beemodel.colony import ColonyRun  # noqa: E402
 
 FIGURES_DIR = Path(__file__).resolve().parents[2] / "report" / "figures"
 
@@ -33,22 +33,54 @@ def save(fig: Figure, name: str) -> Path:
     return path
 
 
-def plot_populations(sim: Simulation) -> Figure:
-    """Eggs, larvae, pupae, hive bees, foragers, and all adults over the run."""
-    c = sim.castes()
+# First day of each month (day of year, Jan 1 = 1), for month labels on the x-axis.
+MONTH_STARTS = [1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335]
+MONTH_NAMES = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
+def month_axis(ax, day, every: int = 1) -> None:
+    """Label the x-axis with months (every n-th month); days past 365 are next year."""
+    ticks = [d + 365 * y for y in (0, 1) for d in MONTH_STARTS[::every]]
+    ticks = [t for t in ticks if day[0] <= t <= day[-1]]
+    ax.set_xticks(ticks, [MONTH_NAMES[MONTH_STARTS.index((t - 1) % 365 + 1)] for t in ticks])
+    ax.set_xlim(day[0], day[-1])
+
+
+def plot_populations(run: ColonyRun) -> Figure:
+    """Every bucket on one graph, with all adults (workers + foragers) dashed."""
     fig, ax = plt.subplots()
     for values, label in [
-        (c.E, "Eggs $E$"),
-        (c.L, "Larvae $L$"),
-        (c.P, "Pupae $P$"),
-        (c.H, "Hive bees $H$"),
-        (c.F, "Foragers $F$"),
+        (run.P_e, "Eggs $P_e$"),
+        (run.P_l, "Larvae $P_l$"),
+        (run.P_p, "Pupae $P_p$"),
+        (run.P_w, "Workers $P_w$"),
+        (run.P_f, "Foragers $P_f$"),
     ]:
-        ax.plot(sim.t, values, label=label)
-    ax.plot(sim.t, c.adults, "k--", label="Adults $H+F$")
-    ax.set_xlabel("Day of year")
+        ax.plot(run.day, values, label=label)
+    ax.plot(run.day, run.adults, "k--", label="Adults $P_w+P_f$")
+    month_axis(ax, run.day)
     ax.set_ylabel("Bees")
-    ax.legend(frameon=False)
+    ax.legend(frameon=False, fontsize=8)
+    return fig
+
+
+def plot_stages(run: ColonyRun) -> Figure:
+    """One small graph per bucket, plus the eggs laid per day."""
+    panels = [
+        (run.E, "Eggs laid per day $E_i$"),
+        (run.P_e, "Eggs $P_e$"),
+        (run.P_l, "Larvae $P_l$"),
+        (run.P_p, "Pupae $P_p$"),
+        (run.P_w, "Workers $P_w$"),
+        (run.P_f, "Foragers $P_f$"),
+    ]
+    fig, axes = plt.subplots(3, 2, figsize=(6.5, 6.5), sharex=True)
+    for ax, (values, title) in zip(axes.flat, panels, strict=True):
+        ax.plot(run.day, values)
+        ax.set_title(title, fontsize=10)
+        ax.set_ylim(bottom=0)
+        month_axis(ax, run.day, every=2)
+    fig.tight_layout()
     return fig
 
 
