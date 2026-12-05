@@ -2,4 +2,6 @@
 % link to the repository instead if pages run short.
 \section{Model Code}
 \label{app:code}
-\lstinputlisting[caption={\texttt{colony.py}}]{../src/beemodel/colony.py}
+\IfFileExists{../src/beemodel/model.py}%
+  {\lstinputlisting[caption={\texttt{model.py}}]{../src/beemodel/model.py}}%
+  {\fillin{Model code goes here once src/beemodel/model.py exists.}}
