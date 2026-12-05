@@ -1,7 +1,11 @@
-"""Colony model, one bucket at a time. Each block matches a section of the report."""
+"""Colony model, one bucket at a time. Each block matches a section of the report.
+
+Values: Torres, Ricoy & Roybal (2015), PLoS ONE 10(7): e0130966.
+E from Table 4 (E_0 = 1500); t from Table 2; S from Table 3, row I.
+"""
 
 # Eggs
-E, S_e, t_e = 100, 0.9, 3
+E, S_e, t_e = 1500, 0.97, 3
 
 
 def P_e(i):
@@ -10,7 +14,7 @@ def P_e(i):
 
 
 # Larvae
-S_l, t_l = 0.8, 5
+S_l, t_l = 0.99, 5
 
 
 def P_l(i):
@@ -19,7 +23,7 @@ def P_l(i):
 
 
 # Pupae
-S_p, t_p = 0.95, 4
+S_p, t_p = 0.999, 12
 
 
 def P_p(i):
