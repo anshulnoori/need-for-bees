@@ -53,3 +53,7 @@ explanation in between.
    for $e_{k,i}$. Nothing is laid before day 0.
 9. Use test numbers until the model works; each real value needs a source the
    students choose.
+10. Each code block in the report is copied from `src/beemodel/model.py` and starts
+    with a comment linking to those lines on GitHub, e.g.
+    `# https://github.com/anshulnoori/need-for-bees/blob/main/src/beemodel/model.py#L4-L9`.
+    Update the line numbers whenever `model.py` changes.
