@@ -26,3 +26,30 @@ use that override any default behavior.
    `report/main.tex` and its page limits.
 4. Development shell: `nix develop` (or direnv). Git hooks come from `nix/hooks.nix`.
 5. Commits: Conventional Commits. Branches: `<type>/<kebab-description>`.
+
+## Writing the math
+
+Every bucket section is a block of math followed directly by the code for it, with no
+explanation in between.
+
+1. No words in the math. Use symbols (`\implies`, `\to`, `\le`, `^{-1}`), not words
+   standing in for them, and no commentary lines ("approximately", "same slope as").
+2. Define symbols only in the notation table before the bucket sections. Bucket
+   sections do not redefine them or explain them in prose.
+3. Number every equation (`align`, not `align*`). Use `&=` to line up chains.
+4. Start from the given rule and derive the result step by step. Chain steps with
+   `\implies` only for real logical steps; use `,\qquad` to put related facts on one
+   line. Do not define a variable twice: merge a rule and its consequence into one
+   chain.
+5. Write sums out term by term when deriving (sum, multiply, subtract). Box the result
+   with `\boxed{}`.
+6. No extra variables. What leaves a bucket is age class 0 of the next bucket
+   (for example $l_{0,i}$), not a new name.
+7. Code only the equations the model uses. Name functions after the math symbols
+   (`P_e` for $P_{e,i}$).
+8. Notation: day $i$; age class $k$; $e_{k,i}, l_{k,i}, \dots$ for age classes;
+   $P_{e,i}, P_{l,i}, \dots$ for bucket totals; $S_e, S_l, \dots$ for daily survival;
+   $t_e, t_l, \dots$ for days in a stage. Use "bucket" for a stage and "age class"
+   for $e_{k,i}$. Nothing is laid before day 0.
+9. Use test numbers until the model works; each real value needs a source the
+   students choose.
