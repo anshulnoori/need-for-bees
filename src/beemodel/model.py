@@ -1,31 +1,33 @@
-"""Colony model, one bucket at a time. Each block matches a section of the report.
+import math
 
-Values: Torres, Ricoy & Roybal (2015), PLoS ONE 10(7): e0130966.
-E from Table 4 (E_0 = 1500); t from Table 2; S from Table 3, row I.
-"""
+E_max, x1, x2, x3, x4, x5, i_0 = 1600, 385, 30, 36, 155, 30, 60
+S_e, t_e = 0.97, 3
 
-# Eggs
-E, S_e, t_e = 1500, 0.97, 3
+
+def s(i):
+    d = i % 365
+    return 1 - max(
+        1 - 1 / (1 + x1 * math.exp(-2 * d / x2)), 1 / (1 + x3 * math.exp(-2 * (d - x4) / x5))
+    )
+
+
+def E(i):
+    return E_max * s(i) if i >= i_0 else 0.0
 
 
 def P_e(i):
-    n = min(i + 1, t_e)
-    return E * (1 - S_e**n) / (1 - S_e)
+    return sum(E(i - k) * S_e**k for k in range(t_e))
 
 
-# Larvae
 S_l, t_l = 0.99, 5
 
 
 def P_l(i):
-    n = max(0, min(i - t_e + 1, t_l))
-    return E * S_e**t_e * (1 - S_l**n) / (1 - S_l)
+    return sum(E(i - t_e - k) * S_e**t_e * S_l**k for k in range(t_l))
 
 
-# Pupae
 S_p, t_p = 0.999, 12
 
 
 def P_p(i):
-    n = max(0, min(i - t_e - t_l + 1, t_p))
-    return E * S_e**t_e * S_l**t_l * (1 - S_p**n) / (1 - S_p)
+    return sum(E(i - t_e - t_l - k) * S_e**t_e * S_l**t_l * S_p**k for k in range(t_p))
