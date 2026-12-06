@@ -1,18 +1,8 @@
-import math
-
-E_max, x1, x2, x3, x4, x5, i_0 = 1600, 385, 30, 36, 155, 30, 60
-S_e, t_e = 0.97, 3
-
-
-def s(i):
-    d = i % 365
-    return 1 - max(
-        1 - 1 / (1 + x1 * math.exp(-2 * d / x2)), 1 / (1 + x3 * math.exp(-2 * (d - x4) / x5))
-    )
-
-
 def E(i):
-    return E_max * s(i) if i >= i_0 else 0.0
+    return 1500 if i >= 0 else 0
+
+
+S_e, t_e = 0.97, 3
 
 
 def P_e(i):

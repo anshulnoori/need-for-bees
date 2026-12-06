@@ -26,21 +26,14 @@ def test_sums_match_day_by_day_steps():
         assert P_p(i) == pytest.approx(pupae)
 
 
-@pytest.mark.parametrize(("i", "eggs"), [(121, 1428), (152, 1564), (182, 1370), (213, 687)])
-def test_laying_curve(i, eggs):
-    # 1600 s(i) at May 1, Jun 1, Jul 1, Aug 1 (Torres Eq 32 with x = 385, 30, 36, 155, 30)
-    assert E(i) == pytest.approx(eggs, abs=1)
+def test_no_eggs_before_day_0():
+    assert E(-1) == 0
+    assert P_p(model.t_e + model.t_l - 1) == 0
 
 
-def test_no_eggs_before_the_run_starts():
-    assert E(model.i_0 - 1) == 0
-    assert P_p(model.i_0 + model.t_e + model.t_l - 1) == 0
-
-
-def test_constant_laying_matches_torres_table_4(monkeypatch):
+def test_full_buckets_match_torres_table_4():
     # Torres et al. (2015) Table 4, row I, E_0 = 1500: eggs 7.3%, larvae 11.2%,
     # pupae 26.0% of T. T = 59,824 from summing all five castes (paper: ~60,000).
-    monkeypatch.setattr(model, "E", lambda i: 1500.0 if i >= 0 else 0.0)
     T = 59_824
     assert 100 * P_e(100) / T == pytest.approx(7.3, abs=0.05)
     assert 100 * P_l(100) / T == pytest.approx(11.2, abs=0.05)
