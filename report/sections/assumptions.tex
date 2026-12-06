@@ -9,19 +9,33 @@
 \subsection{Notation}
 \begin{table}[h]
   \centering
-  \begin{tabular}{@{}llll@{}}
+  \begin{tabular}{@{}ll@{}}
     \toprule
-    Symbol & Meaning & Value & Units \\
+    Variable & Description \\
     \midrule
-    $B_i(t)$ & Bees that are $i$ days old, $i = 1,\dots,55$ & state variable & bees \\
-    $E, L, P, H, F$ & Eggs, larvae, pupae, hive bees, foragers (sums of $B_i$) & state variable & bees \\
-    $E_0$ & Queen's daily egg-laying rate & 1600 \cite{torres2015} & eggs/day \\
-    $s(t)$ & Seasonal factor on egg laying & $x_1,\dots,x_5$ \cite{torres2015} & -- \\
-    $S_{\mathrm{egg}}, \dots, S_{\mathrm{forager}}$ & Daily survival rate in each caste & Table 3, set I \cite{torres2015} & per day \\
-    $f$ & Food reserve & 2000 at start \cite{torres2015} & g \\
-    \fillin{} & \fillin{} & \fillin{} & \fillin{} \\
+    $e_{k,i},\ l_{k,i},\ p_{k,i},\ w_{k,i}$ & Number of eggs, larvae, pupae, workers in age class $k$ on day $i$ \\
+    $E_i$ & Number of eggs the queen lays on day $i$ \\
+    $i$ & Day \\
+    $k$ & Age class: days spent in the current bucket \\
+    $P_{e,i},\ P_{l,i},\ P_{p,i}$ & Total number of eggs, larvae, pupae on day $i$ \\
+    $S_e,\ S_l,\ S_p$ & Daily survival rate of eggs, larvae, pupae \\
+    $t_e,\ t_l,\ t_p$ & Number of days spent as an egg, larva, pupa \\
     \bottomrule
   \end{tabular}
-  \caption{Variables and parameters. Cite the source of each value.}
-  \label{tab:notation}
+  \caption{Variables used in the colony model.}
+  \label{tab:variables}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    & Egg & Larva & Pupa \\
+    \midrule
+    $t$ (days) & 3 & 5 & 12 \\
+    $S$ (per day) & 0.97 & 0.99 & 0.999 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Days in each bucket and daily survival rates, from Tables 2 and 3 (row I) of Torres et al.~\cite{torres2015}.}
+  \label{tab:values}
 \end{table}
