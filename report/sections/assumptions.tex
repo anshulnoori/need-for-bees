@@ -24,10 +24,12 @@
     $B_i$ & Pollen stored in the hive on day $i$ \\ \hline
     $N_i$ & Nectar stored in the hive on day $i$ \\ \hline
     $F_i$ & NOAA 1991--2020 normal mean temperature on day $i$ ($^\circ$F) \\ \hline
-    $\bar T_i,\ \bar{\mathbf T}$ & $F_i$ in $^\circ$C; vector of $\bar T_0,\dots,\bar T_{364}$ \\ \hline
+    $\bar T_i$ & $F_i$ in $^\circ$C \\ \hline
     $T_i$ & Fitted mean air temperature on day $i$ ($^\circ$C) \\ \hline
     $a,\ b,\ c$ & Coefficients of the temperature fit \\ \hline
-    $\mathbf X$ & $365\times3$ matrix with rows $[1,\ \cos(2\pi i/365),\ \sin(2\pi i/365)]$ \\ \hline
+    $j$ & Imaginary unit, $j^2=-1$ \\ \hline
+    $n$ & Frequency: number of full waves per 365 days \\ \hline
+    $X_n$ & Discrete Fourier transform of $\bar T_i$ at frequency $n$ \\ \hline
   \end{tabular}
   \caption{Variables used in the colony model.}
   \label{tab:variables}

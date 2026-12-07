@@ -84,9 +84,8 @@ F = [
     if r["DATE"] != "02-29"
 ]
 T_bar = (np.array(F) - 32) * 5 / 9
-i = np.arange(365)
-X = np.column_stack([np.ones(365), np.cos(2 * np.pi * i / 365), np.sin(2 * np.pi * i / 365)])
-a, b, c = np.linalg.lstsq(X, T_bar)[0]
+X = np.fft.rfft(T_bar)
+a, b, c = X[0].real / 365, 2 * X[1].real / 365, -2 * X[1].imag / 365
 
 
 def T(i):
