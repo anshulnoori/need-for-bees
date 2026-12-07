@@ -21,3 +21,31 @@ S_p, t_p = 0.999, 12
 
 def P_p(i):
     return sum(E(i - t_e - t_l - k) * S_e**t_e * S_l**t_l * S_p**k for k in range(t_p))
+
+
+def t_w(i):
+    return 21
+
+
+def t_f(i):
+    return 14
+
+
+S_w, S_f = 0.985, 0.955
+
+
+def w_0(i):
+    return E(i - t_e - t_l - t_p) * S_e**t_e * S_l**t_l * S_p**t_p
+
+
+def P_w_P_f(days):
+    w, f, P_w, P_f = [], [], [], []
+    for i in range(days):
+        w = [w_0(i)] + [S_w * x for x in w]
+        f_0 = sum(w[t_w(i) :])
+        w = w[: t_w(i)]
+        f = [f_0] + [S_f * x for x in f]
+        f = f[: t_f(i)]
+        P_w.append(sum(w))
+        P_f.append(sum(f))
+    return P_w, P_f
