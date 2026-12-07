@@ -19,6 +19,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "mypy>=1.13",
     "pytest>=8",
     "ruff>=0.6",
 ]
@@ -36,3 +37,7 @@ markers = [
     "calibration: compares the model with measured colony sizes; run with `pytest -m calibration`",
 ]
 addopts = "-m 'not calibration'"
+
+[tool.mypy]
+strict = true
+files = ["src/beemodel/model.py"]
