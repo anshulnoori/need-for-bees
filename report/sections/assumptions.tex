@@ -23,13 +23,15 @@
     $P_{e,i},\ P_{l,i},\ P_{p,i},\ P_{w,i},\ P_{f,i},\ P_{d,i}$ & Total number of eggs, larvae, pupae, workers, foragers, drones on day $i$ \\ \hline
     $B_i$ & Pollen stored in the hive on day $i$ \\ \hline
     $N_i$ & Nectar stored in the hive on day $i$ \\ \hline
+    $N$ & Number of days in a year, $N=365$ \\ \hline
     $F_i$ & NOAA 1991--2020 normal mean temperature on day $i$ ($^\circ$F) \\ \hline
     $\bar T_i$ & $F_i$ in $^\circ$C \\ \hline
-    $T_i$ & Fitted mean air temperature on day $i$ ($^\circ$C) \\ \hline
-    $a,\ b,\ c$ & Coefficients of the temperature fit \\ \hline
+    $n$ & Frequency: number of full waves per year \\ \hline
+    $H$ & Number of waves in the temperature fit \\ \hline
     $j$ & Imaginary unit, $j^2=-1$ \\ \hline
-    $n$ & Frequency: number of full waves per 365 days \\ \hline
     $X_n$ & Discrete Fourier transform of $\bar T_i$ at frequency $n$ \\ \hline
+    $a_n,\ b_n$ & Fourier coefficients of $\bar T_i$ at frequency $n$ \\ \hline
+    $T_i$ & Fitted mean air temperature on day $i$ ($^\circ$C) \\ \hline
   \end{tabular}
   \caption{Variables used in the colony model.}
   \label{tab:variables}

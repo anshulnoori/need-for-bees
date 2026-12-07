@@ -70,14 +70,15 @@ def test_delta_adds_drones_without_changing_worker_eggs(monkeypatch):
     assert P_e(100) == pytest.approx(P_e_before)
 
 
-def test_sine_fit_matches_its_closed_form():
-    # Over one full period the columns of X are orthogonal, so least squares reduces to
-    # a = mean, b = (2/365) sum T cos, c = (2/365) sum T sin.
+def test_fourier_coefficients_match_their_sums():
+    # a_n = (2/N) sum T_bar cos(2 pi n i / N), b_n = (2/N) sum T_bar sin(2 pi n i / N);
+    # a_0 / 2 is the mean.
     i = np.arange(365)
     w = 2 * np.pi * i / 365
-    assert model.a == pytest.approx(model.T_bar.mean())
-    assert model.b == pytest.approx(2 / 365 * (model.T_bar * np.cos(w)).sum())
-    assert model.c == pytest.approx(2 / 365 * (model.T_bar * np.sin(w)).sum())
+    assert model.a[0] / 2 == pytest.approx(model.T_bar.mean())
+    assert model.a[1] == pytest.approx(2 / 365 * (model.T_bar * np.cos(w)).sum())
+    assert model.b[1] == pytest.approx(2 / 365 * (model.T_bar * np.sin(w)).sum())
+    assert model.b[0] == pytest.approx(0)
 
 
 def test_temperature_repeats_yearly_and_matches_ames():
