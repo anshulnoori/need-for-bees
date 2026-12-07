@@ -88,13 +88,13 @@ F = [
     if r["DATE"] != "02-29"
 ]
 T_bar = (np.array(F) - 32) * 5 / 9
-N, H = 365, 1
+H = 1
 X = np.fft.rfft(T_bar)
-a, b = 2 * X.real / N, -2 * X.imag / N
+a, b = 2 * X.real / 365, -2 * X.imag / 365
 
 
 def T(i):
     return a[0] / 2 + sum(
-        a[n] * np.cos(2 * np.pi * n * i / N) + b[n] * np.sin(2 * np.pi * n * i / N)
+        a[n] * np.cos(2 * np.pi * n * i / 365) + b[n] * np.sin(2 * np.pi * n * i / 365)
         for n in range(1, H + 1)
     )
