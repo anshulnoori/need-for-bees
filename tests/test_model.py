@@ -58,3 +58,11 @@ def test_shorter_t_w_moves_every_older_cohort_to_foragers(monkeypatch):
     joined = sum(w_0(99 - k) * S_w**k for k in range(18, 22))
     oldest = w_0(98 - 13 - 21) * S_w**21 * S_f**13
     assert P_f2[-1] == pytest.approx(S_f * (P_f[-1] - oldest) + joined)
+
+
+def test_delta_splits_eggs_between_workers_and_drones(monkeypatch):
+    # With S_d = 1, every drone lives t_d = 54 days: P_d = 0.25 * 1500 * 54 = 20,250.
+    P_e_all = P_e(100)
+    monkeypatch.setattr(model, "delta", lambda i: 0.25)
+    assert model.P_d(100) == pytest.approx(20_250)
+    assert P_e(100) == pytest.approx(0.75 * P_e_all)
