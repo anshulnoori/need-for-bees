@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 
 from beemodel import model
@@ -67,3 +68,20 @@ def test_delta_adds_drones_without_changing_worker_eggs(monkeypatch):
     monkeypatch.setattr(model, "delta", lambda i: 0.25)
     assert model.P_d(100) == pytest.approx(20_250)
     assert P_e(100) == pytest.approx(P_e_before)
+
+
+def test_sine_fit_matches_its_closed_form():
+    # Over one full period the columns of X are orthogonal, so least squares reduces to
+    # a = mean, b = (2/365) sum T cos, c = (2/365) sum T sin.
+    i = np.arange(365)
+    w = 2 * np.pi * i / 365
+    assert model.a == pytest.approx(model.T_bar.mean())
+    assert model.b == pytest.approx(2 / 365 * (model.T_bar * np.cos(w)).sum())
+    assert model.c == pytest.approx(2 / 365 * (model.T_bar * np.sin(w)).sum())
+
+
+def test_temperature_repeats_yearly_and_matches_des_moines():
+    assert model.T(400) == pytest.approx(model.T(35))
+    # NOAA normals: 21.9 F on Jan 15 (day 14), 76.3 F on Jul 16 (day 196).
+    assert model.T(14) == pytest.approx((21.9 - 32) * 5 / 9, abs=1.5)
+    assert model.T(196) == pytest.approx((76.3 - 32) * 5 / 9, abs=1.5)
