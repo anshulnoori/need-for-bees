@@ -45,7 +45,11 @@ def w_i(w, i):
     return w[: t_w(i)], sum(w[t_w(i) :])
 
 
-S_f = 0.955
+S_f, T_min = 0.955, 10
+
+
+def S_f_i(i):
+    return S_f if T(i) >= T_min else S_w
 
 
 def t_f(i):
@@ -53,7 +57,7 @@ def t_f(i):
 
 
 def f_i(f, f_0, i):
-    f = [f_0] + [S_f * x for x in f]
+    f = [f_0] + [S_f_i(i) * x for x in f]
     return f[: t_f(i)]
 
 

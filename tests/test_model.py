@@ -49,6 +49,7 @@ def test_workers_and_foragers_match_torres_table_4():
 
 
 def test_shorter_t_w_moves_every_older_cohort_to_foragers(monkeypatch):
+    monkeypatch.setattr(model, "T_min", -100)
     # t_w drops from 21 to 18 on day 99: workers aged 18-21 all become foragers that day,
     # and the foragers aged 13 yesterday reach t_f = 14 and are removed.
     _, P_f = model.P_w_P_f(99)
@@ -86,3 +87,9 @@ def test_temperature_repeats_yearly_and_matches_ames():
     # NOAA normals, Ames 8 WSW: 20.0 F on Jan 15 (day 14), 74.2 F on Jul 16 (day 196).
     assert model.T(14) == pytest.approx((20.0 - 32) * 5 / 9, abs=2)
     assert model.T(196) == pytest.approx((74.2 - 32) * 5 / 9, abs=2)
+
+
+def test_foragers_get_hive_survival_on_cold_days():
+    # Ames normals: about -6.7 C on Jan 15 (day 14), about 23 C on Jul 16 (day 196).
+    assert model.S_f_i(14) == model.S_w
+    assert model.S_f_i(196) == model.S_f
