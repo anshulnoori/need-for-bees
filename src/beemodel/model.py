@@ -6,28 +6,29 @@ def delta(i):
     return 0
 
 
+def W(i):
+    return (1 - delta(i)) * E(i)
+
+
 S_e, t_e = 0.97, 3
 
 
 def P_e(i):
-    return sum((1 - delta(i - k)) * E(i - k) * S_e**k for k in range(t_e))
+    return sum(W(i - k) * S_e**k for k in range(t_e))
 
 
 S_l, t_l = 0.99, 5
 
 
 def P_l(i):
-    return sum((1 - delta(i - t_e - k)) * E(i - t_e - k) * S_e**t_e * S_l**k for k in range(t_l))
+    return sum(W(i - t_e - k) * S_e**t_e * S_l**k for k in range(t_l))
 
 
 S_p, t_p = 0.999, 12
 
 
 def P_p(i):
-    return sum(
-        (1 - delta(i - t_e - t_l - k)) * E(i - t_e - t_l - k) * S_e**t_e * S_l**t_l * S_p**k
-        for k in range(t_p)
-    )
+    return sum(W(i - t_e - t_l - k) * S_e**t_e * S_l**t_l * S_p**k for k in range(t_p))
 
 
 S_w = 0.985
@@ -38,9 +39,7 @@ def t_w(i):
 
 
 def w_0(i):
-    return (
-        (1 - delta(i - t_e - t_l - t_p)) * E(i - t_e - t_l - t_p) * S_e**t_e * S_l**t_l * S_p**t_p
-    )
+    return W(i - t_e - t_l - t_p) * S_e**t_e * S_l**t_l * S_p**t_p
 
 
 def w_i(w, i):
@@ -70,8 +69,12 @@ def P_w_P_f(days):
     return P_w, P_f
 
 
+def D(i):
+    return delta(i) * E(i)
+
+
 S_d, t_d = 1, 54
 
 
 def P_d(i):
-    return sum(delta(i - k) * E(i - k) * S_d**k for k in range(t_d))
+    return sum(D(i - k) * S_d**k for k in range(t_d))
