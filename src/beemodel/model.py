@@ -80,7 +80,7 @@ def P_d(i):
 
 F = [
     float(r["DLY-TAVG-NORMAL"])
-    for r in csv.DictReader(open(Path(__file__).parents[2] / "data" / "USW00014933.csv"))
+    for r in csv.DictReader(open(Path(__file__).parents[2] / "data" / "USC00130200.csv"))
     if r["DATE"] != "02-29"
 ]
 T_bar = (np.array(F) - 32) * 5 / 9

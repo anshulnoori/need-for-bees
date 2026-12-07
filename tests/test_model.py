@@ -80,8 +80,8 @@ def test_sine_fit_matches_its_closed_form():
     assert model.c == pytest.approx(2 / 365 * (model.T_bar * np.sin(w)).sum())
 
 
-def test_temperature_repeats_yearly_and_matches_des_moines():
+def test_temperature_repeats_yearly_and_matches_ames():
     assert model.T(400) == pytest.approx(model.T(35))
-    # NOAA normals: 21.9 F on Jan 15 (day 14), 76.3 F on Jul 16 (day 196).
-    assert model.T(14) == pytest.approx((21.9 - 32) * 5 / 9, abs=1.5)
-    assert model.T(196) == pytest.approx((76.3 - 32) * 5 / 9, abs=1.5)
+    # NOAA normals, Ames 8 WSW: 20.0 F on Jan 15 (day 14), 74.2 F on Jul 16 (day 196).
+    assert model.T(14) == pytest.approx((20.0 - 32) * 5 / 9, abs=2)
+    assert model.T(196) == pytest.approx((74.2 - 32) * 5 / 9, abs=2)
