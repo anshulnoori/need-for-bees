@@ -72,24 +72,24 @@ def test_delta_adds_drones_without_changing_worker_eggs(monkeypatch):
 
 
 def test_fourier_coefficients_match_their_sums():
-    # a_n = (2/N) sum T_bar cos(2 pi n i / N), b_n = (2/N) sum T_bar sin(2 pi n i / N);
+    # a_n = (2/365) sum F_i cos(2 pi n i / 365), b_n = (2/365) sum F_i sin(2 pi n i / 365);
     # a_0 / 2 is the mean.
-    i = np.arange(365)
-    w = 2 * np.pi * i / 365
-    assert model.a[0] / 2 == pytest.approx(model.T_bar.mean())
-    assert model.a[1] == pytest.approx(2 / 365 * (model.T_bar * np.cos(w)).sum())
-    assert model.b[1] == pytest.approx(2 / 365 * (model.T_bar * np.sin(w)).sum())
+    F = np.array(model.F)
+    w = 2 * np.pi * np.arange(365) / 365
+    assert model.a[0] / 2 == pytest.approx(F.mean())
+    assert model.a[1] == pytest.approx(2 / 365 * (F * np.cos(w)).sum())
+    assert model.b[1] == pytest.approx(2 / 365 * (F * np.sin(w)).sum())
     assert model.b[0] == pytest.approx(0)
 
 
 def test_temperature_repeats_yearly_and_matches_ames():
     assert model.T(400) == pytest.approx(model.T(35))
     # NOAA normals, Ames 8 WSW: 20.0 F on Jan 15 (day 14), 74.2 F on Jul 16 (day 196).
-    assert model.T(14) == pytest.approx((20.0 - 32) * 5 / 9, abs=2)
-    assert model.T(196) == pytest.approx((74.2 - 32) * 5 / 9, abs=2)
+    assert model.T(14) == pytest.approx(20.0, abs=3.6)
+    assert model.T(196) == pytest.approx(74.2, abs=3.6)
 
 
 def test_foragers_get_hive_survival_on_cold_days():
-    # Ames normals: about -6.7 C on Jan 15 (day 14), about 23 C on Jul 16 (day 196).
+    # Ames normals: 20.0 F on Jan 15 (day 14), 74.2 F on Jul 16 (day 196).
     assert model.S_f_i(14) == model.S_w
     assert model.S_f_i(196) == model.S_f

@@ -45,7 +45,7 @@ def w_i(w, i):
     return w[: t_w(i)], sum(w[t_w(i) :])
 
 
-S_f, T_min = 0.955, 10
+S_f, T_min = 0.955, 50
 
 
 def S_f_i(i):
@@ -87,9 +87,8 @@ F = [
     for r in csv.DictReader(open(Path(__file__).parents[2] / "data" / "USC00130200.csv"))
     if r["DATE"] != "02-29"
 ]
-T_bar = (np.array(F) - 32) * 5 / 9
 H = 1
-X = np.fft.rfft(T_bar)
+X = np.fft.rfft(F)
 a, b = 2 * X.real / 365, -2 * X.imag / 365
 
 
