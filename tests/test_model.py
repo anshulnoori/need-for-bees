@@ -60,9 +60,10 @@ def test_shorter_t_w_moves_every_older_cohort_to_foragers(monkeypatch):
     assert P_f2[-1] == pytest.approx(S_f * (P_f[-1] - oldest) + joined)
 
 
-def test_delta_splits_eggs_between_workers_and_drones(monkeypatch):
-    # With S_d = 1, every drone lives t_d = 54 days: P_d = 0.25 * 1500 * 54 = 20,250.
-    P_e_all = P_e(100)
+def test_delta_adds_drones_without_changing_worker_eggs(monkeypatch):
+    # delta = 0.25 drone eggs per worker egg, S_d = 1, t_d = 54:
+    # P_d = 0.25 * 1500 * 54 = 20,250, and the worker egg bucket is unchanged.
+    P_e_before = P_e(100)
     monkeypatch.setattr(model, "delta", lambda i: 0.25)
     assert model.P_d(100) == pytest.approx(20_250)
-    assert P_e(100) == pytest.approx(0.75 * P_e_all)
+    assert P_e(100) == pytest.approx(P_e_before)
