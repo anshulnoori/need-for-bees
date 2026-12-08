@@ -41,24 +41,33 @@ def test_full_buckets_match_torres_table_4():
     assert 100 * P_p(100) / T == pytest.approx(26.0, abs=0.05)
 
 
-def test_workers_and_foragers_match_torres_table_4():
-    # Table 4, row I: hive bees 39.0%, foragers 16.5% of T = 59,824.
-    P_w, P_f = model.P_w_P_f(200)
+def test_workers_match_torres_table_4():
+    # Table 4, row I: hive bees 39.0% of T = 59,824.
+    P_w, _ = model.P_w_P_f(200)
     assert 100 * P_w[-1] / 59_824 == pytest.approx(39.0, abs=0.05)
-    assert 100 * P_f[-1] / 59_824 == pytest.approx(16.5, abs=0.05)
+
+
+def test_full_forager_bucket_is_a_geometric_sum(monkeypatch):
+    # Every day warm: f_0 * (1 + S_f + ... + S_f^41) = f_0 * (1 - S_f^42) / (1 - S_f),
+    # with S_f = 1 - 1/7.4 (Rueppell 2009 mean flight span), about 7.38 days of f_0.
+    monkeypatch.setattr(model, "T_min", -100)
+    _, P_f = model.P_w_P_f(200)
+    f_0 = 1500 * 0.97**3 * 0.99**5 * 0.999**12 * 0.985**21
+    S_f = 1 - 1 / 7.4
+    assert P_f[-1] == pytest.approx(f_0 * (1 - S_f**42) / (1 - S_f))
 
 
 def test_shorter_t_w_moves_every_older_cohort_to_foragers(monkeypatch):
     monkeypatch.setattr(model, "T_min", -100)
     # t_w drops from 21 to 18 on day 99: workers aged 18-21 all become foragers that day,
-    # and the foragers aged 13 yesterday reach t_f = 14 and are removed.
+    # and the foragers aged 41 yesterday reach t_f = 42 and are removed.
     _, P_f = model.P_w_P_f(99)
     monkeypatch.setattr(model, "t_w", lambda i: 21 if i < 99 else 18)
     P_w, P_f2 = model.P_w_P_f(100)
     w_0, S_w, S_f = model.w_0, model.S_w, model.S_f
     assert P_w[-1] == pytest.approx(sum(w_0(99 - k) * S_w**k for k in range(18)))
     joined = sum(w_0(99 - k) * S_w**k for k in range(18, 22))
-    oldest = w_0(98 - 13 - 21) * S_w**21 * S_f**13
+    oldest = w_0(98 - 41 - 21) * S_w**21 * S_f**41
     assert P_f2[-1] == pytest.approx(S_f * (P_f[-1] - oldest) + joined)
 
 

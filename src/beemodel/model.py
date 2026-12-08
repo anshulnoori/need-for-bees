@@ -50,7 +50,7 @@ def w_i(w: list[float], i: int) -> tuple[list[float], float]:
     return w[: t_w(i)], sum(w[t_w(i) :])
 
 
-S_f: Final = 0.955
+S_f: Final = 1 - 1 / 7.4
 T_min: Final = 50.0
 
 
@@ -59,7 +59,7 @@ def S_f_i(i: int) -> float:
 
 
 def t_f(i: int) -> int:
-    return 14
+    return 42
 
 
 def f_i(f: list[float], f_0: float, i: int) -> list[float]:
