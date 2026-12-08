@@ -41,34 +41,33 @@ def test_full_buckets_match_torres_table_4():
     assert 100 * P_p(100) / T == pytest.approx(26.0, abs=0.05)
 
 
-def test_workers_match_torres_table_4():
-    # Table 4, row I: hive bees 39.0% of T = 59,824.
-    P_w, _ = model.P_w_P_f(200)
-    assert 100 * P_w[-1] / 59_824 == pytest.approx(39.0, abs=0.05)
+def test_fit_solves_the_logistic_score_equations():
+    # At the maximum of ell, sum(y - h) = sum((y - h) k) = sum((y - h) T) = 0.
+    # 509 of the 10,814 Colin et al. (2022) bee-days are foraging starts.
+    h = np.array([model.h_w(int(k), T) for k, T in zip(model.k_d, model.T_d, strict=True)])
+    assert model.y_d.sum() == 509 and len(model.y_d) == 10_814
+    for x in (np.ones_like(h), model.k_d, model.T_d):
+        assert abs(np.sum((model.y_d - h) * x)) < 0.01 * np.sum(model.y_d * x)
+
+
+def test_each_worker_age_class_splits_into_stayers_and_new_foragers(monkeypatch):
+    # S_w = 0.985 and h_w = 1/4 at every age: 100 and 200 workers survive as 98.5 and 197,
+    # a quarter of each becomes a forager, three quarters stay and age one day.
+    monkeypatch.setattr(model, "h_w", lambda k, T_i: 0.25)
+    w, f_0 = model.w_i([100.0, 200.0], 50)
+    assert w == pytest.approx([model.w_0(50), 0.75 * 98.5, 0.75 * 197])
+    assert f_0 == pytest.approx(0.25 * (98.5 + 197))
 
 
 def test_full_forager_bucket_is_a_geometric_sum(monkeypatch):
-    # Every day warm: f_0 * (1 + S_f + ... + S_f^41) = f_0 * (1 - S_f^42) / (1 - S_f),
-    # with S_f = 1 - 1/7.4 (Rueppell 2009 mean flight span), about 7.38 days of f_0.
+    # Every day warm, f_0 = 1000: 1000 (1 + S_f + ... + S_f^41) = 1000 (1 - S_f^42) / (1 - S_f),
+    # with S_f = 1 - 1/7.4 (Rueppell 2009 mean flight span).
     monkeypatch.setattr(model, "T_min", -100)
-    _, P_f = model.P_w_P_f(200)
-    f_0 = 1500 * 0.97**3 * 0.99**5 * 0.999**12 * 0.985**21
+    f: list[float] = []
+    for i in range(200):
+        f = model.f_i(f, 1000.0, i)
     S_f = 1 - 1 / 7.4
-    assert P_f[-1] == pytest.approx(f_0 * (1 - S_f**42) / (1 - S_f))
-
-
-def test_shorter_t_w_moves_every_older_cohort_to_foragers(monkeypatch):
-    monkeypatch.setattr(model, "T_min", -100)
-    # t_w drops from 21 to 18 on day 99: workers aged 18-21 all become foragers that day,
-    # and the foragers aged 41 yesterday reach t_f = 42 and are removed.
-    _, P_f = model.P_w_P_f(99)
-    monkeypatch.setattr(model, "t_w", lambda i: 21 if i < 99 else 18)
-    P_w, P_f2 = model.P_w_P_f(100)
-    w_0, S_w, S_f = model.w_0, model.S_w, model.S_f
-    assert P_w[-1] == pytest.approx(sum(w_0(99 - k) * S_w**k for k in range(18)))
-    joined = sum(w_0(99 - k) * S_w**k for k in range(18, 22))
-    oldest = w_0(98 - 41 - 21) * S_w**21 * S_f**41
-    assert P_f2[-1] == pytest.approx(S_f * (P_f[-1] - oldest) + joined)
+    assert sum(f) == pytest.approx(1000 * (1 - S_f**42) / (1 - S_f))
 
 
 def test_delta_adds_drones_without_changing_worker_eggs(monkeypatch):

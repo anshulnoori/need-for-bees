@@ -4,6 +4,7 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
+from scipy.optimize import minimize
 
 
 def E(i: int) -> float:
@@ -35,10 +36,27 @@ def P_p(i: int) -> float:
 
 
 S_w: Final = 0.985
+k_d, T_d, y_d = np.loadtxt(
+    Path(__file__).parents[2] / "data" / "colin2022_bee_days.csv",
+    delimiter=",",
+    skiprows=1,
+).T
 
 
-def t_w(i: int) -> int:
-    return 21
+def ell(beta: np.ndarray[tuple[int], np.dtype[np.float64]]) -> float:
+    z_d = beta[0] + beta[1] * k_d + beta[2] * T_d
+    return float(np.sum(y_d * z_d - np.log1p(np.exp(z_d))))
+
+
+def neg_ell(beta: np.ndarray[tuple[int], np.dtype[np.float64]]) -> float:
+    return -ell(beta)
+
+
+beta: Final = minimize(neg_ell, np.zeros(3)).x
+
+
+def h_w(k: int, T_i: float) -> float:
+    return float(1 / (1 + np.exp(-(beta[0] + beta[1] * k + beta[2] * T_i))))
 
 
 def w_0(i: int) -> float:
@@ -46,8 +64,9 @@ def w_0(i: int) -> float:
 
 
 def w_i(w: list[float], i: int) -> tuple[list[float], float]:
-    w = [w_0(i), *(S_w * x for x in w)]
-    return w[: t_w(i)], sum(w[t_w(i) :])
+    stay = [S_w * (1 - h_w(k + 1, T(i))) * x for k, x in enumerate(w)]
+    move = [S_w * h_w(k + 1, T(i)) * x for k, x in enumerate(w)]
+    return [w_0(i), *stay], sum(move)
 
 
 S_f: Final = 1 - 1 / 7.4

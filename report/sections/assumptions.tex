@@ -17,7 +17,7 @@
     $E_i$ & Number of worker (fertilized) eggs the queen lays on day $i$ \\ \hline
     $\delta_i$ & Ratio of unfertilized to fertilized eggs laid on day $i$ \\ \hline
     $t_e,\ t_l,\ t_p,\ t_d$ & Number of days spent as an egg, larva, pupa, drone \\ \hline
-    $t_{w,i},\ t_{f,i}$ & Number of days spent as a worker, forager, on day $i$ \\ \hline
+    $t_{f,i}$ & Number of days spent as a forager, on day $i$ \\ \hline
     $S_e,\ S_l,\ S_p,\ S_w,\ S_f,\ S_d$ & Probability that an egg, larva, pupa, worker, forager, drone survives one day \\ \hline
     $e_{k,i},\ l_{k,i},\ p_{k,i},\ w_{k,i},\ f_{k,i},\ d_{k,i}$ & Number of eggs, larvae, pupae, workers, foragers, drones in age class $k$ on day $i$ \\ \hline
     $P_{e,i},\ P_{l,i},\ P_{p,i},\ P_{w,i},\ P_{f,i},\ P_{d,i}$ & Total number of eggs, larvae, pupae, workers, foragers, drones on day $i$ \\ \hline
@@ -32,6 +32,13 @@
     $T_i$ & Fitted mean air temperature on day $i$ ($^\circ$F) \\ \hline
     $T_{\min}$ & Lowest daily mean temperature at which bees fly ($^\circ$F) \\ \hline
     $S_{f,i}$ & Probability that a forager survives day $i$ \\ \hline
+    $h_w(k,T)$ & Probability that a worker of age $k$ becomes a forager on a day with mean temperature $T$ ($^\circ$F) \\ \hline
+    $\beta_0,\ \beta_1,\ \beta_2$ & Coefficients of $h_w$ \\ \hline
+    $d$ & One bee-day in the data of Colin et al.: one tagged worker on one day before or on her first day of foraging \\ \hline
+    $k_d,\ T_d$ & Age of the bee and mean temperature ($^\circ$F) on bee-day $d$ \\ \hline
+    $y_d$ & 1 if bee-day $d$ is the bee's first day of foraging, otherwise 0 \\ \hline
+    $z_d$ & $\beta_0+\beta_1k_d+\beta_2T_d$ \\ \hline
+    $\ell$ & Log-likelihood of the data \\ \hline
   \end{tabular}
   \caption{Variables used in the colony model.}
   \label{tab:variables}
