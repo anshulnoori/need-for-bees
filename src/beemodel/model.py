@@ -59,7 +59,7 @@ def S_f_i(i: int) -> float:
 
 
 def t_f(i: int) -> int:
-    return 42
+    return 42 if T(i) >= T_min else 179
 
 
 def f_i(f: list[float], f_0: float, i: int) -> list[float]:

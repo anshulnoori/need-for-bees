@@ -102,3 +102,5 @@ def test_foragers_get_hive_survival_on_cold_days():
     # Ames normals: 20.0 F on Jan 15 (day 14), 74.2 F on Jul 16 (day 196).
     assert model.S_f_i(14) == model.S_w
     assert model.S_f_i(196) == model.S_f
+    assert model.t_f(14) == 179
+    assert model.t_f(196) == 42
