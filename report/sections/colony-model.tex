@@ -35,7 +35,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 	& =\sum_{d}\bigl[y_dz_d-\ln(1+e^{z_d})\bigr] \\
 	(\beta_0,\beta_1,\beta_2) & =\arg\max\ell=\arg\min(-\ell)
 \end{align}
-\modelcode{fitting}{9}{27}
+\modelcode{fitting}{8}{26}
 
 \subsubsection{Temperature}
 \begin{align}
@@ -45,7 +45,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 	b_n=-\frac{2\operatorname{Im}X_n}{365}=\frac{2}{365}\sum_{i=0}^{364}F_i\sin\frac{2\pi n i}{365} \\
 	T_i & =\frac{a_0}{2}+\sum_{n=1}^{H}\left(a_n\cos\frac{2\pi n i}{365}+b_n\sin\frac{2\pi n i}{365}\right)
 \end{align}
-\modelcode{temperature}{9}{31}
+\modelcode{temperature}{8}{30}
 
 \subsection{Model Equations}
 \subsubsection{Eggs}
@@ -54,7 +54,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 	P_{e,i} & =\sum_{k=0}^{t_e-1}e_{k,i}=\sum_{k=0}^{t_e-1}e_{0,i-k}\,S_e^{k} \\
 	l_{0,i} & =S_e\,e_{t_e-1,i-1}=e_{0,i-t_e}\,S_e^{t_e}
 \end{align}
-\modelcode{brood}{6}{25}
+\modelcode{brood}{4}{23}
 
 \subsubsection{Larvae}
 \begin{align}
@@ -62,7 +62,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 	P_{l,i} & =\sum_{k=0}^{t_l-1}l_{k,i}=\sum_{k=0}^{t_l-1}l_{0,i-k}\,S_l^{k} \\
 	p_{0,i} & =S_l\,l_{t_l-1,i-1}=l_{0,i-t_l}\,S_l^{t_l}
 \end{align}
-\modelcode{brood}{28}{39}
+\modelcode{brood}{26}{37}
 
 \subsubsection{Pupae}
 \begin{align}
@@ -70,7 +70,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 	P_{p,i} & =\sum_{k=0}^{t_p-1}p_{k,i}=\sum_{k=0}^{t_p-1}p_{0,i-k}\,S_p^{k} \\
 	w_{0,i} & =S_p\,p_{t_p-1,i-1}=p_{0,i-t_p}\,S_p^{t_p}
 \end{align}
-\modelcode{brood}{42}{53}
+\modelcode{brood}{40}{51}
 
 \subsubsection{Workers}
 \begin{align}
@@ -78,7 +78,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 	P_{w,i} & =\sum_{k\ge0}w_{k,i} \\
 	f_{0,i} & =\sum_{k\ge1}S_w\,h_w(k,T_i)\,w_{k-1,i-1}
 \end{align}
-\modelcode{adults}{7}{16}
+\modelcode{adults}{5}{14}
 
 \subsubsection{Foragers}
 \begin{align}
@@ -86,7 +86,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 	f_{k,i} & =\begin{cases}S_{f,i}\,f_{k-1,i-1}=S_{f,i}S_{f,i-1}\,f_{k-2,i-2}=\cdots=f_{0,i-k}\displaystyle\prod_{m=0}^{k-1}S_{f,i-m} & 1\le k\le t_{f,i}-1\\ 0 & k\ge t_{f,i}\end{cases} \\
 	P_{f,i} & =\sum_{k=0}^{t_{f,i}-1}f_{k,i}
 \end{align}
-\modelcode{adults}{18}{51}
+\modelcode{adults}{16}{49}
 
 \subsubsection{Drones}
 \begin{align}
@@ -95,7 +95,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 	P_{d,i} & =\sum_{k=0}^{t_d-1}\delta_{i-k}E_{i-k}\,S_d^{k}
 	=\delta_iE_i+\delta_{i-1}E_{i-1}\,S_d+\cdots+\delta_{i-t_d+1}E_{i-t_d+1}\,S_d^{t_d-1}
 \end{align}
-\modelcode{drones}{5}{16}
+\modelcode{drones}{3}{14}
 
 \subsection{Steady State}
 \fillin{The steady-state colony from geometric series, and the check against Table 4 of~\cite{torres2015}.}

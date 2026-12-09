@@ -1,10 +1,9 @@
 from pathlib import Path
-from typing import Final
 
 import numpy as np
 from scipy.optimize import minimize
 
-data: Final = Path(__file__).parents[2] / "data"
+data = Path(__file__).parents[2] / "data"
 
 # Age at first foraging
 
@@ -20,7 +19,7 @@ def neg_ell(beta: np.ndarray[tuple[int], np.dtype[np.float64]]) -> float:
     return -ell(beta)
 
 
-beta: Final = minimize(neg_ell, np.zeros(3)).x
+beta = minimize(neg_ell, np.zeros(3)).x
 
 
 def h_w(k: int, T_i: float) -> float:

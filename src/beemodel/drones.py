@@ -1,11 +1,9 @@
-from typing import Final
-
 from beemodel.brood import E
 
 # Drones
 
-S_d: Final = 1.0
-t_d: Final = 54
+S_d = 1.0
+t_d = 54
 
 
 def delta(i: int) -> float:

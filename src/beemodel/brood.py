@@ -1,12 +1,10 @@
-from typing import Final
-
 import numpy as np
 from numpy.typing import NDArray
 
 # Eggs
 
-S_e: Final = 0.97
-t_e: Final = 3
+S_e = 0.97
+t_e = 3
 
 
 def E(i: int) -> float:
@@ -27,8 +25,8 @@ def l_0(days: int) -> NDArray[np.float64]:
 
 # Larvae
 
-S_l: Final = 0.99
-t_l: Final = 5
+S_l = 0.99
+t_l = 5
 
 
 def P_l(days: int) -> NDArray[np.float64]:
@@ -41,8 +39,8 @@ def p_0(days: int) -> NDArray[np.float64]:
 
 # Pupae
 
-S_p: Final = 0.999
-t_p: Final = 12
+S_p = 0.999
+t_p = 12
 
 
 def P_p(days: int) -> NDArray[np.float64]:

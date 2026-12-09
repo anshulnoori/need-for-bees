@@ -1,12 +1,10 @@
-from typing import Final
-
 from beemodel.brood import w_0
 from beemodel.fitting import h_w
 from beemodel.temperature import T
 
 # Workers
 
-S_w: Final = 0.985
+S_w = 0.985
 
 
 def w_i(w: list[float], w_0: float, i: int) -> tuple[list[float], float]:
@@ -17,8 +15,8 @@ def w_i(w: list[float], w_0: float, i: int) -> tuple[list[float], float]:
 
 # Foragers
 
-S_f: Final = 1 - 1 / 7.4
-T_min: Final = 50.0
+S_f = 1 - 1 / 7.4
+T_min = 50.0
 
 
 def S_f_i(i: int) -> float:
