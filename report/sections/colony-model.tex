@@ -14,7 +14,17 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 
 \subsection{Model Equations}
 \subsubsection{Time in Each Brood Bucket}
-Brood do not all develop at the same speed, so instead of a fixed number of days we give a bee of age $k$ in bucket $x$ a probability $h_x(k)$ of moving to the next bucket that day. We compute $h_e$, $h_l$, and $h_p$ from measured development times. BroodScan photographed 58 worker eggs in a colony every few hours and found that they hatch after $72.93\pm2.04$ hours~\cite{stefanec2025}. Harbo timed 180 larvae from hatching to capping, $114.5\pm4.3$ hours~\cite{harbo1992}. We assume both times follow a normal curve. For pupae we use the measured spread directly: Oddie, Dahle, and Neumann checked 705 capped cells of ordinary (\emph{A.\ m.\ carnica}) colonies every 8 hours and counted how many adults emerged in each 8-hour window~\cite[Table~1]{oddie2018}. Their frames were kept in an incubator at 34.4\,$^\circ$C, close to brood-nest temperature, and we take each window's label as its start. We assume a bee enters a bucket at a random time of day, and age $k$ counts calendar days since she entered. Each sum below is a convolution of the bucket's input with weights that depend only on age, which is why the code uses \texttt{np.convolve}; we evaluate the integral in Eq.~\eqref{eq:G} at 24 points, one per hour.
+\fillin{Explain this section in your own words.}
+\begin{enumerate}
+  \item Brood do not all develop at the same speed: each brood bee of age $k$ moves to the next bucket with probability $h_x(k)$.
+  \item Egg hatch time: $72.93\pm2.04$ h, 58 eggs, in a colony~\cite{stefanec2025} (preprint).
+  \item Larva hatch to capping: $114.5\pm4.3$ h, 180 larvae~\cite{harbo1992}.
+  \item Egg and larva times follow a normal curve.
+  \item Pupa capping to emergence: 705 ordinary (\emph{A.\ m.\ carnica}) bees counted in 8-hour windows~\cite[Table~1]{oddie2018}; frames in an incubator at 34.4\,$^\circ$C.
+  \item Each Oddie window label is the start of its window, and emergence is spread evenly within a window.
+  \item A bee enters a bucket at a random time of day; age $k$ counts calendar days since she entered.
+  \item Each sum is a convolution of the bucket's input with weights that depend only on age, so the code uses \texttt{np.convolve}; the integral is evaluated at 24 points, one per hour.
+\end{enumerate}
 \begin{align}
 	D_e(t) & =\Phi\!\left(\frac{t-\mu_e}{\sigma_e}\right),\qquad D_l(t)=\Phi\!\left(\frac{t-\mu_l}{\sigma_l}\right) \\
 	D_p(t) & =D_p(t_r)+\frac{t-t_r}{8}\bigl(D_p(t_{r+1})-D_p(t_r)\bigr),\qquad t_r\le t<t_{r+1},\qquad D_p(t_r)=\frac{\sum_{q<r}n_q}{\sum_{q}n_q} \\
@@ -24,7 +34,12 @@ Brood do not all develop at the same speed, so instead of a fixed number of days
 \modelcode{15}{33}
 
 \subsubsection{Eggs}
-The queen lays $E_i$ worker eggs on day $i$. Until we model the seasonal laying rate, $E_i=1500$, the rate of the reference colony of Torres et al.~\cite[Table~4]{torres2015}. An egg survives each day with probability $S_e=0.97$~\cite[Table~3]{torres2015} and hatches into a larva with probability $h_e(k)$.
+\fillin{Explain this section in your own words.}
+\begin{enumerate}
+  \item $E_i=1500$ worker eggs per day until the seasonal laying rate is modeled~\cite[Table~4]{torres2015}.
+  \item $S_e=0.97$~\cite[Table~3]{torres2015}.
+  \item An egg's survival depends only on its age.
+\end{enumerate}
 \begin{align}
 	e_{k,i} & =S_e\bigl(1-h_e(k)\bigr)\,e_{k-1,i-1}=\cdots=\boxed{e_{0,i-k}\,S_e^{k}\prod_{m=1}^{k}\bigl(1-h_e(m)\bigr)},\qquad e_{0,i}=E_i \\
 	P_{e,i} & =\sum_{k\ge0}e_{k,i}=\sum_{k\ge0}e_{0,i-k}\,S_e^{k}\prod_{m=1}^{k}\bigl(1-h_e(m)\bigr) \\
@@ -33,7 +48,10 @@ The queen lays $E_i$ worker eggs on day $i$. Until we model the seasonal laying 
 \modelcode{36}{51}
 
 \subsubsection{Larvae}
-A larva survives each day with probability $S_l=0.99$~\cite[Table~3]{torres2015} and is capped as a pupa with probability $h_l(k)$.
+\fillin{Explain this section in your own words.}
+\begin{enumerate}
+  \item $S_l=0.99$~\cite[Table~3]{torres2015}.
+\end{enumerate}
 \begin{align}
 	l_{k,i} & =S_l\bigl(1-h_l(k)\bigr)\,l_{k-1,i-1}=\cdots=\boxed{l_{0,i-k}\,S_l^{k}\prod_{m=1}^{k}\bigl(1-h_l(m)\bigr)} \\
 	P_{l,i} & =\sum_{k\ge0}l_{k,i}=\sum_{k\ge0}l_{0,i-k}\,S_l^{k}\prod_{m=1}^{k}\bigl(1-h_l(m)\bigr) \\
@@ -42,7 +60,10 @@ A larva survives each day with probability $S_l=0.99$~\cite[Table~3]{torres2015}
 \modelcode{54}{65}
 
 \subsubsection{Pupae}
-A pupa survives each day with probability $S_p=0.999$~\cite[Table~3]{torres2015} and emerges as an adult worker with probability $h_p(k)$.
+\fillin{Explain this section in your own words.}
+\begin{enumerate}
+  \item $S_p=0.999$~\cite[Table~3]{torres2015}.
+\end{enumerate}
 \begin{align}
 	p_{k,i} & =S_p\bigl(1-h_p(k)\bigr)\,p_{k-1,i-1}=\cdots=\boxed{p_{0,i-k}\,S_p^{k}\prod_{m=1}^{k}\bigl(1-h_p(m)\bigr)} \\
 	P_{p,i} & =\sum_{k\ge0}p_{k,i}=\sum_{k\ge0}p_{0,i-k}\,S_p^{k}\prod_{m=1}^{k}\bigl(1-h_p(m)\bigr) \\
@@ -51,7 +72,16 @@ A pupa survives each day with probability $S_p=0.999$~\cite[Table~3]{torres2015}
 \modelcode{68}{87}
 
 \subsubsection{Workers}
-Adult workers work inside the hive and survive each day with probability $S_w=0.985$~\cite[Table~3]{torres2015}. Workers do not all start foraging at the same age, so instead of a fixed age we give a worker of age $k$ a daily probability $h_w(k,T_i)$ of becoming a forager on day $i$. We fitted this curve ourselves to the control colonies of Colin et al.~\cite{colin2022, colin2022data}, who tracked 721 RFID-tagged workers from emergence in Sydney and Hobart, Australia, and counted a bee as a forager from the first day she spent more than 20 minutes outside the hive. Each day of each bee's life until that day is one observation, 10,814 in all, 509 of them first days of foraging. We paired each observation with that site's daily mean temperature from the ERA5 reanalysis~\cite{hersbach2020} and fitted a logistic curve by maximum likelihood, the standard method for this kind of day-by-day data~\cite{allison1982}. The fit gives $\beta_0=-7.379$, $\beta_1=0.0764$, and $\beta_2=0.0572$: each extra day of age multiplies the odds of starting by $e^{\beta_1}\approx1.08$, and each extra degree Fahrenheit by $e^{\beta_2}\approx1.06$. These colonies had normal numbers of foragers; workers also start foraging sooner when foragers are lost~\cite{huang1996}, which we add later.
+\fillin{Explain this section in your own words.}
+\begin{enumerate}
+  \item $S_w=0.985$~\cite[Table~3]{torres2015}.
+  \item A worker of age $k$ starts foraging on day $i$ with probability $h_w(k,T_i)$; no fixed cutoff age.
+  \item $h_w$ is fitted by maximum likelihood~\cite{allison1982} to the control colonies of Colin et al.~\cite{colin2022, colin2022data}: 721 RFID-tagged workers in Sydney and Hobart, 10,814 bee-days, 509 first days of foraging.
+  \item A bee is a forager from her first day with more than 20 minutes outside the hive~\cite{colin2022}.
+  \item Daily mean temperatures at the two sites come from ERA5~\cite{hersbach2020}.
+  \item Fit: $\beta_0=-7.379$, $\beta_1=0.0764$, $\beta_2=0.0572$.
+  \item Forager demand is not modeled yet; workers start foraging sooner when foragers are lost~\cite{huang1996}.
+\end{enumerate}
 \begin{align}
 	h_w(k,T) & =\frac{1}{1+e^{-(\beta_0+\beta_1k+\beta_2T)}} \\
 	z_d & =\beta_0+\beta_1k_d+\beta_2T_d \\
@@ -66,7 +96,13 @@ Adult workers work inside the hive and survive each day with probability $S_w=0.
 \modelcode{90}{117}
 
 \subsubsection{Foragers}
-Foragers die mostly while flying. Foragers tracked in the field had a constant chance of dying per unit of time spent away from the colony~\cite{visscher1997}, and a constant risk per foraging day~\cite{prado2020}; forager mortality is higher than that of hive bees of the same age~\cite{rueppell2007}. Honey bees rarely fly below about $10\,^\circ$C ($50\,^\circ$F)~\cite{vincze2024}, and a daily mean above this temperature marks a flying day~\cite{becsi2021}. Foragers tracked from their first flight foraged for 1 to 42 days, with a mean of 7.4 days~\cite{rueppell2009}. A constant daily survival $S_f$ gives a mean of $1/(1-S_f)$ days, so, as Khoury et al.\ did with the same data~\cite[Table~1]{khoury2011}, we take $S_f=1-1/7.4\approx0.865$ on a flying day; on a colder day a forager stays in the hive and survives like a hive bee, with $S_w$. On a flying day a forager leaves the model after the longest observed flight span, 42 days~\cite{rueppell2009}. Workers that cannot forage in winter live 150 to 200 days~\cite{torres2015}, so on a colder day the limit is $200-21=179$ days in the forager bucket.
+\fillin{Explain this section in your own words.}
+\begin{enumerate}
+  \item Foragers die at a constant rate per unit time away from the colony~\cite{visscher1997} and per foraging day~\cite{prado2020}; their mortality is higher than that of hive bees of the same age~\cite{rueppell2007}.
+  \item Bees fly when the daily mean temperature is at least $T_{\min}=50\,^\circ$F ($10\,^\circ$C)~\cite{vincze2024, becsi2021}.
+  \item On a flying day $S_f=1-1/7.4\approx0.865$, from a mean foraging span of 7.4 days~\cite{rueppell2009}, as in~\cite[Table~1]{khoury2011}; on a colder day foragers stay inside and survive at $S_w$.
+  \item On a flying day a forager leaves the model after 42 days, the longest observed foraging span~\cite{rueppell2009}; on a colder day after 179 days, from winter-bee lifespans of 150 to 200 days~\cite{torres2015}.
+\end{enumerate}
 \begin{align}
 	S_{f,i} & =\begin{cases}S_f & T_i\ge T_{\min}\\ S_w & T_i<T_{\min}\end{cases},\qquad t_{f,i}=\begin{cases}42 & T_i\ge T_{\min}\\ 179 & T_i<T_{\min}\end{cases} \\
 	f_{k,i} & =\begin{cases}S_{f,i}\,f_{k-1,i-1}=S_{f,i}S_{f,i-1}\,f_{k-2,i-2}=\cdots=f_{0,i-k}\displaystyle\prod_{m=0}^{k-1}S_{f,i-m} & 1\le k\le t_{f,i}-1\\ 0 & k\ge t_{f,i}\end{cases} \\
@@ -75,7 +111,12 @@ Foragers die mostly while flying. Foragers tracked in the field had a constant c
 \modelcode{120}{148}
 
 \subsubsection{Drones}
-For every worker egg, the queen lays $\delta_i$ drone eggs. We follow a drone from egg to death in one bucket: development takes 24 days, and adult drones live 29.9 days on average~\cite{rueppell2005}, so $t_d=54$. We set $S_d=1$, so every drone stays the full $t_d$ days; this is our simplification, not a measured value. Until we model the drone laying season, $\delta_i=0$.
+\fillin{Explain this section in your own words.}
+\begin{enumerate}
+  \item Drones are one bucket from egg to death: 24 days of development plus a mean adult life of 29.9 days~\cite{rueppell2005}, so $t_d=54$.
+  \item $S_d=1$: our simplification, not a measured value.
+  \item $\delta_i=0$ until the drone laying season is modeled.
+\end{enumerate}
 \begin{align}
 	d_{k,i} & =S_d\,d_{k-1,i-1}=\cdots=S_d^{k}\,d_{0,i-k}=\delta_{i-k}E_{i-k}\,S_d^{k},
 	\qquad d_{0,i}=\delta_iE_i,\quad 0\le k\le t_d-1 \\
@@ -85,7 +126,13 @@ For every worker egg, the queen lays $\delta_i$ drone eggs. We follow a drone fr
 \modelcode{151}{160}
 
 \subsubsection{Temperature}
-We assume the field is in central Iowa and use the NOAA 1991--2020 daily normal mean temperatures for the Ames 8 WSW station, a rural station among farm fields~\cite{noaa2021normals}. We drop February~29, so every year has 365 days, with day $0$ on January~1. We fit the normals with a one-wave Fourier series: its average and one cosine and one sine wave that repeat every 365 days.
+\fillin{Explain this section in your own words.}
+\begin{enumerate}
+  \item The field is in central Iowa.
+  \item Temperatures are NOAA 1991--2020 daily normal means for the rural Ames 8 WSW station~\cite{noaa2021normals}.
+  \item February 29 is dropped, so every year has 365 days; day 0 is January 1.
+  \item One wave ($H=1$) of the Fourier series fits the normals.
+\end{enumerate}
 \begin{align}
 	X_n & =\sum_{i=0}^{364}F_i\,e^{-2\pi j n i/365}
 	=\sum_{i=0}^{364}F_i\cos\frac{2\pi n i}{365}-j\sum_{i=0}^{364}F_i\sin\frac{2\pi n i}{365} \\
