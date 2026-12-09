@@ -7,3 +7,6 @@
     {\includegraphics[width=#2]{#1}}%
     {\fbox{\parbox[c][0.3\textheight][c]{#2}{\centering\fillin{figures/#1.pdf: run \texttt{uv run bees}}}}}%
 }
+
+% Lines first..last of src/beemodel/model.py, numbered as in the file.
+\newcommand{\modelcode}[2]{\lstinputlisting[firstline=#1, lastline=#2, firstnumber=#1]{../src/beemodel/model.py}}

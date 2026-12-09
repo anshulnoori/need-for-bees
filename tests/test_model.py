@@ -6,39 +6,48 @@ from beemodel.model import E, P_e, P_l, P_p
 
 
 def step_buckets(days):
-    """Step every age class forward one day at a time (no sums), from day 0."""
-    S_e, t_e, S_l, t_l = model.S_e, model.t_e, model.S_l, model.t_l
-    S_p, t_p = model.S_p, model.t_p
-    eggs, larvae, pupae = [0.0] * t_e, [0.0] * t_l, [0.0] * t_p
+    """Age every class one day at a time with S (1 - h) and S h, no convolution."""
+    buckets = [(model.S_e, model.h_e), (model.S_l, model.h_l), (model.S_p, model.h_p)]
+    ages = [[0.0] * 16 for _ in buckets]
     totals = []
     for i in range(days):
-        hatched, pupated = S_e * eggs[-1], S_l * larvae[-1]
-        eggs = [E(i)] + [S_e * v for v in eggs[:-1]]
-        larvae = [hatched] + [S_l * v for v in larvae[:-1]]
-        pupae = [pupated] + [S_p * v for v in pupae[:-1]]
-        totals.append((sum(eggs), sum(larvae), sum(pupae)))
+        new = E(i)
+        for b, (S, h) in enumerate(buckets):
+            old = ages[b]
+            moved = sum(S * h[k] * old[k - 1] for k in range(1, 16))
+            ages[b] = [new] + [S * (1 - h[k]) * old[k - 1] for k in range(1, 16)]
+            new = moved
+        totals.append((*(sum(a) for a in ages), new))
     return totals
 
 
-def test_sums_match_day_by_day_steps():
-    for i, (eggs, larvae, pupae) in enumerate(step_buckets(250)):
-        assert P_e(i) == pytest.approx(eggs)
-        assert P_l(i) == pytest.approx(larvae)
-        assert P_p(i) == pytest.approx(pupae)
+def test_convolutions_match_day_by_day_steps():
+    steps = step_buckets(120)
+    for x, got in enumerate((P_e(120), P_l(120), P_p(120), model.w_0(120))):
+        assert got == pytest.approx([t[x] for t in steps])
+
+
+@pytest.mark.parametrize(
+    ("h_x", "mean_hours"),
+    [
+        ("h_e", 72.93),
+        ("h_l", 114.5),
+        ("h_p", (3 * 268 + 84 * 276 + 298 * 284 + 272 * 292 + 44 * 300 + 4 * 308) / 705),
+    ],
+)
+def test_bees_leave_on_average_after_the_published_mean_time(h_x, mean_hours):
+    # Entering at a uniform time of day, the mean calendar day of leaving equals the mean
+    # stage time in days: BroodScan 72.93 h, Harbo 114.5 h, Oddie Table 1 (bin midpoints).
+    h = getattr(model, h_x)
+    stay = np.r_[1, np.cumprod(1 - h[1:])]
+    leave = np.r_[0, h[1:] * stay[:-1]]
+    assert leave.sum() == pytest.approx(1)
+    assert (np.arange(16) * leave).sum() == pytest.approx(mean_hours / 24, abs=0.01)
 
 
 def test_no_eggs_before_day_0():
     assert E(-1) == 0
-    assert P_p(model.t_e + model.t_l - 1) == 0
-
-
-def test_full_buckets_match_torres_table_4():
-    # Torres et al. (2015) Table 4, row I, E_0 = 1500: eggs 7.3%, larvae 11.2%,
-    # pupae 26.0% of T. T = 59,824 from summing all five castes (paper: ~60,000).
-    T = 59_824
-    assert 100 * P_e(100) / T == pytest.approx(7.3, abs=0.05)
-    assert 100 * P_l(100) / T == pytest.approx(11.2, abs=0.05)
-    assert 100 * P_p(100) / T == pytest.approx(26.0, abs=0.05)
+    assert P_l(5)[1] < 1e-9 and model.w_0(30)[16] < 1e-3
 
 
 def test_fit_solves_the_logistic_score_equations():
@@ -54,8 +63,8 @@ def test_each_worker_age_class_splits_into_stayers_and_new_foragers(monkeypatch)
     # S_w = 0.985 and h_w = 1/4 at every age: 100 and 200 workers survive as 98.5 and 197,
     # a quarter of each becomes a forager, three quarters stay and age one day.
     monkeypatch.setattr(model, "h_w", lambda k, T_i: 0.25)
-    w, f_0 = model.w_i([100.0, 200.0], 50)
-    assert w == pytest.approx([model.w_0(50), 0.75 * 98.5, 0.75 * 197])
+    w, f_0 = model.w_i([100.0, 200.0], 1000.0, 50)
+    assert w == pytest.approx([1000.0, 0.75 * 98.5, 0.75 * 197])
     assert f_0 == pytest.approx(0.25 * (98.5 + 197))
 
 
@@ -73,10 +82,10 @@ def test_full_forager_bucket_is_a_geometric_sum(monkeypatch):
 def test_delta_adds_drones_without_changing_worker_eggs(monkeypatch):
     # delta = 0.25 drone eggs per worker egg, S_d = 1, t_d = 54:
     # P_d = 0.25 * 1500 * 54 = 20,250, and the worker egg bucket is unchanged.
-    P_e_before = P_e(100)
+    P_e_before = P_e(101)
     monkeypatch.setattr(model, "delta", lambda i: 0.25)
     assert model.P_d(100) == pytest.approx(20_250)
-    assert P_e(100) == pytest.approx(P_e_before)
+    assert P_e(101) == pytest.approx(P_e_before)
 
 
 def test_fourier_coefficients_match_their_sums():

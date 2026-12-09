@@ -13,11 +13,87 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 \fillin{The egg-laying curve, where it comes from, and what it looks like over a year.}
 
 \subsection{Model Equations}
-\fillin{Write each equation and explain every term in words.}
-% \begin{align}
-%   \frac{dB}{dt} &= \ldots \label{eq:brood} \\
-%   \frac{dH}{dt} &= \ldots \label{eq:hive}
-% \end{align}
+\subsubsection{Time in Each Brood Bucket}
+Brood do not all develop at the same speed, so instead of a fixed number of days we give a bee of age $k$ in bucket $x$ a probability $h_x(k)$ of moving to the next bucket that day. We compute $h_e$, $h_l$, and $h_p$ from measured development times. BroodScan photographed 58 worker eggs in a colony every few hours and found that they hatch after $72.93\pm2.04$ hours~\cite{stefanec2025}. Harbo timed 180 larvae from hatching to capping, $114.5\pm4.3$ hours~\cite{harbo1992}. We assume both times follow a normal curve. For pupae we use the measured spread directly: Oddie, Dahle, and Neumann checked 705 capped cells of ordinary (\emph{A.\ m.\ carnica}) colonies every 8 hours and counted how many adults emerged in each 8-hour window~\cite[Table~1]{oddie2018}. Their frames were kept in an incubator at 34.4\,$^\circ$C, close to brood-nest temperature, and we take each window's label as its start. We assume a bee enters a bucket at a random time of day, and age $k$ counts calendar days since she entered. Each sum below is a convolution of the bucket's input with weights that depend only on age, which is why the code uses \texttt{np.convolve}; we evaluate the integral in Eq.~\eqref{eq:G} at 24 points, one per hour.
+\begin{align}
+	D_e(t) & =\Phi\!\left(\frac{t-\mu_e}{\sigma_e}\right),\qquad D_l(t)=\Phi\!\left(\frac{t-\mu_l}{\sigma_l}\right) \\
+	D_p(t) & =D_p(t_r)+\frac{t-t_r}{8}\bigl(D_p(t_{r+1})-D_p(t_r)\bigr),\qquad t_r\le t<t_{r+1},\qquad D_p(t_r)=\frac{\sum_{q<r}n_q}{\sum_{q}n_q} \\
+	G_x(k) & =\int_0^1D_x\bigl(24(k+1-u)\bigr)\,du \label{eq:G} \\
+	h_x(k) & =\frac{G_x(k)-G_x(k-1)}{1-G_x(k-1)},\qquad G_x(-1)=0
+\end{align}
+\modelcode{15}{33}
+
+\subsubsection{Eggs}
+The queen lays $E_i$ worker eggs on day $i$. Until we model the seasonal laying rate, $E_i=1500$, the rate of the reference colony of Torres et al.~\cite[Table~4]{torres2015}. An egg survives each day with probability $S_e=0.97$~\cite[Table~3]{torres2015} and hatches into a larva with probability $h_e(k)$.
+\begin{align}
+	e_{k,i} & =S_e\bigl(1-h_e(k)\bigr)\,e_{k-1,i-1}=\cdots=\boxed{e_{0,i-k}\,S_e^{k}\prod_{m=1}^{k}\bigl(1-h_e(m)\bigr)},\qquad e_{0,i}=E_i \\
+	P_{e,i} & =\sum_{k\ge0}e_{k,i}=\sum_{k\ge0}e_{0,i-k}\,S_e^{k}\prod_{m=1}^{k}\bigl(1-h_e(m)\bigr) \\
+	l_{0,i} & =\sum_{k\ge1}S_e\,h_e(k)\,e_{k-1,i-1}=\sum_{k\ge1}e_{0,i-k}\,S_e^{k}\,h_e(k)\prod_{m=1}^{k-1}\bigl(1-h_e(m)\bigr)
+\end{align}
+\modelcode{36}{51}
+
+\subsubsection{Larvae}
+A larva survives each day with probability $S_l=0.99$~\cite[Table~3]{torres2015} and is capped as a pupa with probability $h_l(k)$.
+\begin{align}
+	l_{k,i} & =S_l\bigl(1-h_l(k)\bigr)\,l_{k-1,i-1}=\cdots=\boxed{l_{0,i-k}\,S_l^{k}\prod_{m=1}^{k}\bigl(1-h_l(m)\bigr)} \\
+	P_{l,i} & =\sum_{k\ge0}l_{k,i}=\sum_{k\ge0}l_{0,i-k}\,S_l^{k}\prod_{m=1}^{k}\bigl(1-h_l(m)\bigr) \\
+	p_{0,i} & =\sum_{k\ge1}S_l\,h_l(k)\,l_{k-1,i-1}=\sum_{k\ge1}l_{0,i-k}\,S_l^{k}\,h_l(k)\prod_{m=1}^{k-1}\bigl(1-h_l(m)\bigr)
+\end{align}
+\modelcode{54}{65}
+
+\subsubsection{Pupae}
+A pupa survives each day with probability $S_p=0.999$~\cite[Table~3]{torres2015} and emerges as an adult worker with probability $h_p(k)$.
+\begin{align}
+	p_{k,i} & =S_p\bigl(1-h_p(k)\bigr)\,p_{k-1,i-1}=\cdots=\boxed{p_{0,i-k}\,S_p^{k}\prod_{m=1}^{k}\bigl(1-h_p(m)\bigr)} \\
+	P_{p,i} & =\sum_{k\ge0}p_{k,i}=\sum_{k\ge0}p_{0,i-k}\,S_p^{k}\prod_{m=1}^{k}\bigl(1-h_p(m)\bigr) \\
+	w_{0,i} & =\sum_{k\ge1}S_p\,h_p(k)\,p_{k-1,i-1}=\sum_{k\ge1}p_{0,i-k}\,S_p^{k}\,h_p(k)\prod_{m=1}^{k-1}\bigl(1-h_p(m)\bigr)
+\end{align}
+\modelcode{68}{87}
+
+\subsubsection{Workers}
+Adult workers work inside the hive and survive each day with probability $S_w=0.985$~\cite[Table~3]{torres2015}. Workers do not all start foraging at the same age, so instead of a fixed age we give a worker of age $k$ a daily probability $h_w(k,T_i)$ of becoming a forager on day $i$. We fitted this curve ourselves to the control colonies of Colin et al.~\cite{colin2022, colin2022data}, who tracked 721 RFID-tagged workers from emergence in Sydney and Hobart, Australia, and counted a bee as a forager from the first day she spent more than 20 minutes outside the hive. Each day of each bee's life until that day is one observation, 10,814 in all, 509 of them first days of foraging. We paired each observation with that site's daily mean temperature from the ERA5 reanalysis~\cite{hersbach2020} and fitted a logistic curve by maximum likelihood, the standard method for this kind of day-by-day data~\cite{allison1982}. The fit gives $\beta_0=-7.379$, $\beta_1=0.0764$, and $\beta_2=0.0572$: each extra day of age multiplies the odds of starting by $e^{\beta_1}\approx1.08$, and each extra degree Fahrenheit by $e^{\beta_2}\approx1.06$. These colonies had normal numbers of foragers; workers also start foraging sooner when foragers are lost~\cite{huang1996}, which we add later.
+\begin{align}
+	h_w(k,T) & =\frac{1}{1+e^{-(\beta_0+\beta_1k+\beta_2T)}} \\
+	z_d & =\beta_0+\beta_1k_d+\beta_2T_d \\
+	\ell & =\ln\prod_{d}h_w(k_d,T_d)^{y_d}\bigl(1-h_w(k_d,T_d)\bigr)^{1-y_d} \nonumber \\
+	& =\sum_{d}\Bigl[y_d\ln h_w(k_d,T_d)+(1-y_d)\ln\bigl(1-h_w(k_d,T_d)\bigr)\Bigr] \nonumber \\
+	& =\sum_{d}\bigl[y_dz_d-\ln(1+e^{z_d})\bigr] \\
+	(\beta_0,\beta_1,\beta_2) & =\arg\max\ell=\arg\min(-\ell) \\
+	w_{k,i} & =S_w\bigl(1-h_w(k,T_i)\bigr)\,w_{k-1,i-1} \\
+	P_{w,i} & =\sum_{k\ge0}w_{k,i} \\
+	f_{0,i} & =\sum_{k\ge1}S_w\,h_w(k,T_i)\,w_{k-1,i-1}
+\end{align}
+\modelcode{90}{117}
+
+\subsubsection{Foragers}
+Foragers die mostly while flying. Foragers tracked in the field had a constant chance of dying per unit of time spent away from the colony~\cite{visscher1997}, and a constant risk per foraging day~\cite{prado2020}; forager mortality is higher than that of hive bees of the same age~\cite{rueppell2007}. Honey bees rarely fly below about $10\,^\circ$C ($50\,^\circ$F)~\cite{vincze2024}, and a daily mean above this temperature marks a flying day~\cite{becsi2021}. Foragers tracked from their first flight foraged for 1 to 42 days, with a mean of 7.4 days~\cite{rueppell2009}. A constant daily survival $S_f$ gives a mean of $1/(1-S_f)$ days, so, as Khoury et al.\ did with the same data~\cite[Table~1]{khoury2011}, we take $S_f=1-1/7.4\approx0.865$ on a flying day; on a colder day a forager stays in the hive and survives like a hive bee, with $S_w$. On a flying day a forager leaves the model after the longest observed flight span, 42 days~\cite{rueppell2009}. Workers that cannot forage in winter live 150 to 200 days~\cite{torres2015}, so on a colder day the limit is $200-21=179$ days in the forager bucket.
+\begin{align}
+	S_{f,i} & =\begin{cases}S_f & T_i\ge T_{\min}\\ S_w & T_i<T_{\min}\end{cases},\qquad t_{f,i}=\begin{cases}42 & T_i\ge T_{\min}\\ 179 & T_i<T_{\min}\end{cases} \\
+	f_{k,i} & =\begin{cases}S_{f,i}\,f_{k-1,i-1}=S_{f,i}S_{f,i-1}\,f_{k-2,i-2}=\cdots=f_{0,i-k}\displaystyle\prod_{m=0}^{k-1}S_{f,i-m} & 1\le k\le t_{f,i}-1\\ 0 & k\ge t_{f,i}\end{cases} \\
+	P_{f,i} & =\sum_{k=0}^{t_{f,i}-1}f_{k,i}
+\end{align}
+\modelcode{120}{148}
+
+\subsubsection{Drones}
+For every worker egg, the queen lays $\delta_i$ drone eggs. We follow a drone from egg to death in one bucket: development takes 24 days, and adult drones live 29.9 days on average~\cite{rueppell2005}, so $t_d=54$. We set $S_d=1$, so every drone stays the full $t_d$ days; this is our simplification, not a measured value. Until we model the drone laying season, $\delta_i=0$.
+\begin{align}
+	d_{k,i} & =S_d\,d_{k-1,i-1}=\cdots=S_d^{k}\,d_{0,i-k}=\delta_{i-k}E_{i-k}\,S_d^{k},
+	\qquad d_{0,i}=\delta_iE_i,\quad 0\le k\le t_d-1 \\
+	P_{d,i} & =\sum_{k=0}^{t_d-1}\delta_{i-k}E_{i-k}\,S_d^{k}
+	=\delta_iE_i+\delta_{i-1}E_{i-1}\,S_d+\cdots+\delta_{i-t_d+1}E_{i-t_d+1}\,S_d^{t_d-1}
+\end{align}
+\modelcode{151}{160}
+
+\subsubsection{Temperature}
+We assume the field is in central Iowa and use the NOAA 1991--2020 daily normal mean temperatures for the Ames 8 WSW station, a rural station among farm fields~\cite{noaa2021normals}. We drop February~29, so every year has 365 days, with day $0$ on January~1. We fit the normals with a one-wave Fourier series: its average and one cosine and one sine wave that repeat every 365 days.
+\begin{align}
+	X_n & =\sum_{i=0}^{364}F_i\,e^{-2\pi j n i/365}
+	=\sum_{i=0}^{364}F_i\cos\frac{2\pi n i}{365}-j\sum_{i=0}^{364}F_i\sin\frac{2\pi n i}{365} \\
+	a_n & =\frac{2\operatorname{Re}X_n}{365}=\frac{2}{365}\sum_{i=0}^{364}F_i\cos\frac{2\pi n i}{365},\qquad
+	b_n=-\frac{2\operatorname{Im}X_n}{365}=\frac{2}{365}\sum_{i=0}^{364}F_i\sin\frac{2\pi n i}{365} \\
+	T_i & =\frac{a_0}{2}+\sum_{n=1}^{H}\left(a_n\cos\frac{2\pi n i}{365}+b_n\sin\frac{2\pi n i}{365}\right)
+\end{align}
+\modelcode{163}{180}
 
 \subsection{Steady State}
 \fillin{The steady-state colony from geometric series, and the check against Table 4 of~\cite{torres2015}.}
