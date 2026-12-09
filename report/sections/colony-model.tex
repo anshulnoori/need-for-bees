@@ -22,11 +22,11 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
   \item Egg and larva times follow the normal curves the authors report.
   \item Pupa capping to emergence: 705 ordinary (\emph{A.\ m.\ carnica}) bees counted in 8-hour windows~\cite[Table~1]{oddie2018}; frames in an incubator at 34.4\,$^\circ$C.
   \item Oddie et al.\ give no mean or standard deviation, so we fit a normal curve to their counts with SciPy, placing each bee at the middle of her window: $\mu_p=287.2$ h, $\sigma_p=6.5$ h.
-  \item A bee enters a bucket at the start of a day; a bee that leaves during day $k$ moves to the next bucket at the start of that day.
+  \item A bee enters a bucket at the start of a day and moves to the next bucket at the start of the day nearest the hour she leaves.
   \item Each sum is a convolution of the bucket's input with weights that depend only on age, so the code uses \texttt{np.convolve}.
 \end{enumerate}
 \begin{align}
-	h_x(k) & =\frac{\Phi\!\left(\frac{24(k+1)-\mu_x}{\sigma_x}\right)-\Phi\!\left(\frac{24k-\mu_x}{\sigma_x}\right)}{1-\Phi\!\left(\frac{24k-\mu_x}{\sigma_x}\right)}
+	h_x(k) & =\frac{\Phi\!\left(\frac{24(k+\frac12)-\mu_x}{\sigma_x}\right)-\Phi\!\left(\frac{24(k-\frac12)-\mu_x}{\sigma_x}\right)}{1-\Phi\!\left(\frac{24(k-\frac12)-\mu_x}{\sigma_x}\right)}
 \end{align}
 \modelcode{15}{32}
 

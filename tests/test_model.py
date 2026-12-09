@@ -28,11 +28,12 @@ def test_convolutions_match_day_by_day_steps():
 
 
 @pytest.mark.parametrize("x", ["e", "l", "p"])
-def test_days_in_bucket_are_whole_days_of_a_normal_time(x):
-    # A bee entering at the start of day 0 and leaving t hours later spends floor(t / 24) days.
+def test_days_in_bucket_are_a_normal_time_rounded_to_the_nearest_day(x):
+    # A bee entering at the start of day 0 and leaving t hours later moves on at the start of
+    # the nearest day, so she spends round(t / 24) days in the bucket.
     mu, sigma = getattr(model, f"mu_{x}"), getattr(model, f"sigma_{x}")
     t = np.random.default_rng(0).normal(mu, sigma, 1_000_000)
-    expected = np.bincount((t // 24).astype(int), minlength=16)[:16] / len(t)
+    expected = np.bincount(np.floor(t / 24 + 0.5).astype(int), minlength=16)[:16] / len(t)
     h = getattr(model, f"h_{x}")
     stay = np.r_[1, np.cumprod(1 - h[1:])]
     leave = np.r_[0, h[1:] * stay[:-1]]

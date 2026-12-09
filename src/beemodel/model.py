@@ -13,7 +13,7 @@ def E(i: int) -> float:
 
 
 def h(mu: float, sigma: float) -> NDArray[np.float64]:
-    Phi = norm.cdf((24 * np.arange(17) - mu) / sigma)
+    Phi = norm.cdf((24 * (np.arange(17) - 0.5) - mu) / sigma)
     h_x: NDArray[np.float64] = np.divide(
         Phi[1:] - Phi[:-1], 1 - Phi[:-1], out=np.ones(16), where=Phi[:-1] < 1
     )
