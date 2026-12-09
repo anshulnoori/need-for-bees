@@ -14,29 +14,12 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 
 \subsection{Model Equations}
 \subsubsection{Time in Each Brood Bucket}
-\fillin{Explain this section in your own words.}
-\begin{enumerate}
-  \item Brood do not all develop at the same speed: each brood bee of age $k$ moves to the next bucket with probability $h_x(k)$.
-  \item Egg hatch time: $72.93\pm2.04$ h, 58 eggs, in a colony~\cite{stefanec2025} (preprint).
-  \item Larva hatch to capping: $114.5\pm4.3$ h, 180 larvae~\cite{harbo1992}.
-  \item Egg and larva times follow the normal curves the authors report.
-  \item Pupa capping to emergence: 705 ordinary (\emph{A.\ m.\ carnica}) bees counted in 8-hour windows~\cite[Table~1]{oddie2018}; frames in an incubator at 34.4\,$^\circ$C.
-  \item Oddie et al.\ give no mean or standard deviation, so we fit a normal curve to their counts with SciPy, placing each bee at the middle of her window: $\mu_p=287.2$ h, $\sigma_p=6.5$ h.
-  \item A bee enters a bucket at the start of a day and moves to the next bucket at the start of the day nearest the hour she leaves.
-  \item Each sum is a convolution of the bucket's input with weights that depend only on age, so the code uses \texttt{np.convolve}.
-\end{enumerate}
 \begin{align}
 	h_x(k) & =\frac{\Phi\!\left(\frac{24(k+\frac12)-\mu_x}{\sigma_x}\right)-\Phi\!\left(\frac{24(k-\frac12)-\mu_x}{\sigma_x}\right)}{1-\Phi\!\left(\frac{24(k-\frac12)-\mu_x}{\sigma_x}\right)}
 \end{align}
 \modelcode{15}{32}
 
 \subsubsection{Eggs}
-\fillin{Explain this section in your own words.}
-\begin{enumerate}
-  \item $E_i=1500$ worker eggs per day until the seasonal laying rate is modeled~\cite[Table~4]{torres2015}.
-  \item $S_e=0.97$~\cite[Table~3]{torres2015}.
-  \item An egg's survival depends only on its age.
-\end{enumerate}
 \begin{align}
 	e_{k,i} & =S_e\bigl(1-h_e(k)\bigr)\,e_{k-1,i-1}=\cdots=\boxed{e_{0,i-k}\,S_e^{k}\prod_{m=1}^{k}\bigl(1-h_e(m)\bigr)},\qquad e_{0,i}=E_i \\
 	P_{e,i} & =\sum_{k\ge0}e_{k,i}=\sum_{k\ge0}e_{0,i-k}\,S_e^{k}\prod_{m=1}^{k}\bigl(1-h_e(m)\bigr) \\
@@ -45,10 +28,6 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 \modelcode{35}{50}
 
 \subsubsection{Larvae}
-\fillin{Explain this section in your own words.}
-\begin{enumerate}
-  \item $S_l=0.99$~\cite[Table~3]{torres2015}.
-\end{enumerate}
 \begin{align}
 	l_{k,i} & =S_l\bigl(1-h_l(k)\bigr)\,l_{k-1,i-1}=\cdots=\boxed{l_{0,i-k}\,S_l^{k}\prod_{m=1}^{k}\bigl(1-h_l(m)\bigr)} \\
 	P_{l,i} & =\sum_{k\ge0}l_{k,i}=\sum_{k\ge0}l_{0,i-k}\,S_l^{k}\prod_{m=1}^{k}\bigl(1-h_l(m)\bigr) \\
@@ -57,10 +36,6 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 \modelcode{53}{64}
 
 \subsubsection{Pupae}
-\fillin{Explain this section in your own words.}
-\begin{enumerate}
-  \item $S_p=0.999$~\cite[Table~3]{torres2015}.
-\end{enumerate}
 \begin{align}
 	p_{k,i} & =S_p\bigl(1-h_p(k)\bigr)\,p_{k-1,i-1}=\cdots=\boxed{p_{0,i-k}\,S_p^{k}\prod_{m=1}^{k}\bigl(1-h_p(m)\bigr)} \\
 	P_{p,i} & =\sum_{k\ge0}p_{k,i}=\sum_{k\ge0}p_{0,i-k}\,S_p^{k}\prod_{m=1}^{k}\bigl(1-h_p(m)\bigr) \\
@@ -69,16 +44,6 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 \modelcode{67}{82}
 
 \subsubsection{Workers}
-\fillin{Explain this section in your own words.}
-\begin{enumerate}
-  \item $S_w=0.985$~\cite[Table~3]{torres2015}.
-  \item A worker of age $k$ starts foraging on day $i$ with probability $h_w(k,T_i)$; no fixed cutoff age.
-  \item $h_w$ is fitted by maximum likelihood~\cite{allison1982} to the control colonies of Colin et al.~\cite{colin2022, colin2022data}: 721 RFID-tagged workers in Sydney and Hobart, 10,814 bee-days, 509 first days of foraging.
-  \item A bee is a forager from her first day with more than 20 minutes outside the hive~\cite{colin2022}.
-  \item Daily mean temperatures at the two sites come from ERA5~\cite{hersbach2020}.
-  \item Fit: $\beta_0=-7.379$, $\beta_1=0.0764$, $\beta_2=0.0572$.
-  \item Forager demand is not modeled yet; workers start foraging sooner when foragers are lost~\cite{huang1996}.
-\end{enumerate}
 \begin{align}
 	h_w(k,T) & =\frac{1}{1+e^{-(\beta_0+\beta_1k+\beta_2T)}} \\
 	z_d & =\beta_0+\beta_1k_d+\beta_2T_d \\
@@ -93,13 +58,6 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 \modelcode{85}{112}
 
 \subsubsection{Foragers}
-\fillin{Explain this section in your own words.}
-\begin{enumerate}
-  \item Foragers die at a constant rate per unit time away from the colony~\cite{visscher1997} and per foraging day~\cite{prado2020}; their mortality is higher than that of hive bees of the same age~\cite{rueppell2007}.
-  \item Bees fly when the daily mean temperature is at least $T_{\min}=50\,^\circ$F ($10\,^\circ$C)~\cite{vincze2024, becsi2021}.
-  \item On a flying day $S_f=1-1/7.4\approx0.865$, from a mean foraging span of 7.4 days~\cite{rueppell2009}, as in~\cite[Table~1]{khoury2011}; on a colder day foragers stay inside and survive at $S_w$.
-  \item On a flying day a forager leaves the model after 42 days, the longest observed foraging span~\cite{rueppell2009}; on a colder day after 179 days, from winter-bee lifespans of 150 to 200 days~\cite{torres2015}.
-\end{enumerate}
 \begin{align}
 	S_{f,i} & =\begin{cases}S_f & T_i\ge T_{\min}\\ S_w & T_i<T_{\min}\end{cases},\qquad t_{f,i}=\begin{cases}42 & T_i\ge T_{\min}\\ 179 & T_i<T_{\min}\end{cases} \\
 	f_{k,i} & =\begin{cases}S_{f,i}\,f_{k-1,i-1}=S_{f,i}S_{f,i-1}\,f_{k-2,i-2}=\cdots=f_{0,i-k}\displaystyle\prod_{m=0}^{k-1}S_{f,i-m} & 1\le k\le t_{f,i}-1\\ 0 & k\ge t_{f,i}\end{cases} \\
@@ -108,12 +66,6 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 \modelcode{115}{143}
 
 \subsubsection{Drones}
-\fillin{Explain this section in your own words.}
-\begin{enumerate}
-  \item Drones are one bucket from egg to death: 24 days of development plus a mean adult life of 29.9 days~\cite{rueppell2005}, so $t_d=54$.
-  \item $S_d=1$: our simplification, not a measured value.
-  \item $\delta_i=0$ until the drone laying season is modeled.
-\end{enumerate}
 \begin{align}
 	d_{k,i} & =S_d\,d_{k-1,i-1}=\cdots=S_d^{k}\,d_{0,i-k}=\delta_{i-k}E_{i-k}\,S_d^{k},
 	\qquad d_{0,i}=\delta_iE_i,\quad 0\le k\le t_d-1 \\
@@ -123,13 +75,6 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 \modelcode{146}{155}
 
 \subsubsection{Temperature}
-\fillin{Explain this section in your own words.}
-\begin{enumerate}
-  \item The field is in central Iowa.
-  \item Temperatures are NOAA 1991--2020 daily normal means for the rural Ames 8 WSW station~\cite{noaa2021normals}.
-  \item February 29 is dropped, so every year has 365 days; day 0 is January 1.
-  \item One wave ($H=1$) of the Fourier series fits the normals.
-\end{enumerate}
 \begin{align}
 	X_n & =\sum_{i=0}^{364}F_i\,e^{-2\pi j n i/365}
 	=\sum_{i=0}^{364}F_i\cos\frac{2\pi n i}{365}-j\sum_{i=0}^{364}F_i\sin\frac{2\pi n i}{365} \\
