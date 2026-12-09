@@ -19,19 +19,16 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
   \item Brood do not all develop at the same speed: each brood bee of age $k$ moves to the next bucket with probability $h_x(k)$.
   \item Egg hatch time: $72.93\pm2.04$ h, 58 eggs, in a colony~\cite{stefanec2025} (preprint).
   \item Larva hatch to capping: $114.5\pm4.3$ h, 180 larvae~\cite{harbo1992}.
-  \item Egg and larva times follow a normal curve.
+  \item Egg and larva times follow the normal curves the authors report.
   \item Pupa capping to emergence: 705 ordinary (\emph{A.\ m.\ carnica}) bees counted in 8-hour windows~\cite[Table~1]{oddie2018}; frames in an incubator at 34.4\,$^\circ$C.
-  \item Each Oddie window label is the start of its window, and emergence is spread evenly within a window.
-  \item A bee enters a bucket at a random time of day; age $k$ counts calendar days since she entered.
-  \item Each sum is a convolution of the bucket's input with weights that depend only on age, so the code uses \texttt{np.convolve}; the integral is evaluated at 24 points, one per hour.
+  \item Oddie et al.\ give no mean or standard deviation, so we fit a normal curve to their counts with SciPy, placing each bee at the middle of her window: $\mu_p=287.2$ h, $\sigma_p=6.5$ h.
+  \item A bee enters a bucket at the start of a day; a bee that leaves during day $k$ moves to the next bucket at the start of that day.
+  \item Each sum is a convolution of the bucket's input with weights that depend only on age, so the code uses \texttt{np.convolve}.
 \end{enumerate}
 \begin{align}
-	D_e(t) & =\Phi\!\left(\frac{t-\mu_e}{\sigma_e}\right),\qquad D_l(t)=\Phi\!\left(\frac{t-\mu_l}{\sigma_l}\right) \\
-	D_p(t) & =D_p(t_r)+\frac{t-t_r}{8}\bigl(D_p(t_{r+1})-D_p(t_r)\bigr),\qquad t_r\le t<t_{r+1},\qquad D_p(t_r)=\frac{\sum_{q<r}n_q}{\sum_{q}n_q} \\
-	G_x(k) & =\int_0^1D_x\bigl(24(k+1-u)\bigr)\,du \label{eq:G} \\
-	h_x(k) & =\frac{G_x(k)-G_x(k-1)}{1-G_x(k-1)},\qquad G_x(-1)=0
+	h_x(k) & =\frac{\Phi\!\left(\frac{24(k+1)-\mu_x}{\sigma_x}\right)-\Phi\!\left(\frac{24k-\mu_x}{\sigma_x}\right)}{1-\Phi\!\left(\frac{24k-\mu_x}{\sigma_x}\right)}
 \end{align}
-\modelcode{15}{33}
+\modelcode{15}{32}
 
 \subsubsection{Eggs}
 \fillin{Explain this section in your own words.}
@@ -45,7 +42,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 	P_{e,i} & =\sum_{k\ge0}e_{k,i}=\sum_{k\ge0}e_{0,i-k}\,S_e^{k}\prod_{m=1}^{k}\bigl(1-h_e(m)\bigr) \\
 	l_{0,i} & =\sum_{k\ge1}S_e\,h_e(k)\,e_{k-1,i-1}=\sum_{k\ge1}e_{0,i-k}\,S_e^{k}\,h_e(k)\prod_{m=1}^{k-1}\bigl(1-h_e(m)\bigr)
 \end{align}
-\modelcode{36}{51}
+\modelcode{35}{50}
 
 \subsubsection{Larvae}
 \fillin{Explain this section in your own words.}
@@ -57,7 +54,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 	P_{l,i} & =\sum_{k\ge0}l_{k,i}=\sum_{k\ge0}l_{0,i-k}\,S_l^{k}\prod_{m=1}^{k}\bigl(1-h_l(m)\bigr) \\
 	p_{0,i} & =\sum_{k\ge1}S_l\,h_l(k)\,l_{k-1,i-1}=\sum_{k\ge1}l_{0,i-k}\,S_l^{k}\,h_l(k)\prod_{m=1}^{k-1}\bigl(1-h_l(m)\bigr)
 \end{align}
-\modelcode{54}{65}
+\modelcode{53}{64}
 
 \subsubsection{Pupae}
 \fillin{Explain this section in your own words.}
@@ -69,7 +66,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 	P_{p,i} & =\sum_{k\ge0}p_{k,i}=\sum_{k\ge0}p_{0,i-k}\,S_p^{k}\prod_{m=1}^{k}\bigl(1-h_p(m)\bigr) \\
 	w_{0,i} & =\sum_{k\ge1}S_p\,h_p(k)\,p_{k-1,i-1}=\sum_{k\ge1}p_{0,i-k}\,S_p^{k}\,h_p(k)\prod_{m=1}^{k-1}\bigl(1-h_p(m)\bigr)
 \end{align}
-\modelcode{68}{87}
+\modelcode{67}{82}
 
 \subsubsection{Workers}
 \fillin{Explain this section in your own words.}
@@ -93,7 +90,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 	P_{w,i} & =\sum_{k\ge0}w_{k,i} \\
 	f_{0,i} & =\sum_{k\ge1}S_w\,h_w(k,T_i)\,w_{k-1,i-1}
 \end{align}
-\modelcode{90}{117}
+\modelcode{85}{112}
 
 \subsubsection{Foragers}
 \fillin{Explain this section in your own words.}
@@ -108,7 +105,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 	f_{k,i} & =\begin{cases}S_{f,i}\,f_{k-1,i-1}=S_{f,i}S_{f,i-1}\,f_{k-2,i-2}=\cdots=f_{0,i-k}\displaystyle\prod_{m=0}^{k-1}S_{f,i-m} & 1\le k\le t_{f,i}-1\\ 0 & k\ge t_{f,i}\end{cases} \\
 	P_{f,i} & =\sum_{k=0}^{t_{f,i}-1}f_{k,i}
 \end{align}
-\modelcode{120}{148}
+\modelcode{115}{143}
 
 \subsubsection{Drones}
 \fillin{Explain this section in your own words.}
@@ -123,7 +120,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 	P_{d,i} & =\sum_{k=0}^{t_d-1}\delta_{i-k}E_{i-k}\,S_d^{k}
 	=\delta_iE_i+\delta_{i-1}E_{i-1}\,S_d+\cdots+\delta_{i-t_d+1}E_{i-t_d+1}\,S_d^{t_d-1}
 \end{align}
-\modelcode{151}{160}
+\modelcode{146}{155}
 
 \subsubsection{Temperature}
 \fillin{Explain this section in your own words.}
@@ -140,7 +137,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 	b_n=-\frac{2\operatorname{Im}X_n}{365}=\frac{2}{365}\sum_{i=0}^{364}F_i\sin\frac{2\pi n i}{365} \\
 	T_i & =\frac{a_0}{2}+\sum_{n=1}^{H}\left(a_n\cos\frac{2\pi n i}{365}+b_n\sin\frac{2\pi n i}{365}\right)
 \end{align}
-\modelcode{163}{180}
+\modelcode{158}{175}
 
 \subsection{Steady State}
 \fillin{The steady-state colony from geometric series, and the check against Table 4 of~\cite{torres2015}.}

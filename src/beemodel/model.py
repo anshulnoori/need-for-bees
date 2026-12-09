@@ -12,12 +12,11 @@ def E(i: int) -> float:
     return 1500.0 if i >= 0 else 0.0
 
 
-u: Final = (np.arange(24) + 0.5) / 24
-
-
-def h(G: NDArray[np.float64]) -> NDArray[np.float64]:
-    left = np.r_[0.0, G[:-1]]
-    h_x: NDArray[np.float64] = np.divide(G - left, 1 - left, out=np.ones_like(G), where=left < 1)
+def h(mu: float, sigma: float) -> NDArray[np.float64]:
+    Phi = norm.cdf((24 * np.arange(17) - mu) / sigma)
+    h_x: NDArray[np.float64] = np.divide(
+        Phi[1:] - Phi[:-1], 1 - Phi[:-1], out=np.ones(16), where=Phi[:-1] < 1
+    )
     return h_x
 
 
@@ -36,7 +35,7 @@ def x_0(x_0: NDArray[np.float64], S: float, h_x: NDArray[np.float64]) -> NDArray
 S_e: Final = 0.97
 mu_e: Final = 72.93
 sigma_e: Final = 2.04
-h_e: Final = h(np.array([norm.cdf((24 * (k + 1 - u) - mu_e) / sigma_e).mean() for k in range(16)]))
+h_e: Final = h(mu_e, sigma_e)
 
 
 def e_0(days: int) -> NDArray[np.float64]:
@@ -54,7 +53,7 @@ def l_0(days: int) -> NDArray[np.float64]:
 S_l: Final = 0.99
 mu_l: Final = 114.5
 sigma_l: Final = 4.3
-h_l: Final = h(np.array([norm.cdf((24 * (k + 1 - u) - mu_l) / sigma_l).mean() for k in range(16)]))
+h_l: Final = h(mu_l, sigma_l)
 
 
 def P_l(days: int) -> NDArray[np.float64]:
@@ -71,12 +70,8 @@ hours, n_p = np.loadtxt(
     delimiter=",",
     skiprows=1,
 ).T
-D_p: Final = np.r_[0.0, np.cumsum(n_p)] / n_p.sum()
-h_p: Final = h(
-    np.array(
-        [np.interp(24 * (k + 1 - u), np.r_[hours, hours[-1] + 8], D_p).mean() for k in range(16)]
-    )
-)
+mu_p, sigma_p = norm.fit(np.repeat(hours + 4, n_p.astype(int)))
+h_p: Final = h(mu_p, sigma_p)
 
 
 def P_p(days: int) -> NDArray[np.float64]:

@@ -27,27 +27,28 @@ def test_convolutions_match_day_by_day_steps():
         assert got == pytest.approx([t[x] for t in steps])
 
 
-@pytest.mark.parametrize(
-    ("h_x", "mean_hours"),
-    [
-        ("h_e", 72.93),
-        ("h_l", 114.5),
-        ("h_p", (3 * 268 + 84 * 276 + 298 * 284 + 272 * 292 + 44 * 300 + 4 * 308) / 705),
-    ],
-)
-def test_bees_leave_on_average_after_the_published_mean_time(h_x, mean_hours):
-    # Entering at a uniform time of day, the mean calendar day of leaving equals the mean
-    # stage time in days: BroodScan 72.93 h, Harbo 114.5 h, Oddie Table 1 (bin midpoints).
-    h = getattr(model, h_x)
+@pytest.mark.parametrize("x", ["e", "l", "p"])
+def test_days_in_bucket_are_whole_days_of_a_normal_time(x):
+    # A bee entering at the start of day 0 and leaving t hours later spends floor(t / 24) days.
+    mu, sigma = getattr(model, f"mu_{x}"), getattr(model, f"sigma_{x}")
+    t = np.random.default_rng(0).normal(mu, sigma, 1_000_000)
+    expected = np.bincount((t // 24).astype(int), minlength=16)[:16] / len(t)
+    h = getattr(model, f"h_{x}")
     stay = np.r_[1, np.cumprod(1 - h[1:])]
     leave = np.r_[0, h[1:] * stay[:-1]]
-    assert leave.sum() == pytest.approx(1)
-    assert (np.arange(16) * leave).sum() == pytest.approx(mean_hours / 24, abs=0.01)
+    assert leave == pytest.approx(expected, abs=2e-3)
+
+
+def test_pupa_fit_matches_oddie_table_1():
+    mids = np.array([268, 276, 284, 292, 300, 308])
+    n = np.array([3, 84, 298, 272, 44, 4])
+    assert model.mu_p == pytest.approx((n * mids).sum() / 705)
+    assert model.sigma_p == pytest.approx(np.sqrt((n * (mids - model.mu_p) ** 2).sum() / 705))
 
 
 def test_no_eggs_before_day_0():
     assert E(-1) == 0
-    assert P_l(5)[1] < 1e-9 and model.w_0(30)[16] < 1e-3
+    assert P_l(5)[1] < 1e-9 and model.w_0(30)[15] < 1e-3
 
 
 def test_fit_solves_the_logistic_score_equations():
