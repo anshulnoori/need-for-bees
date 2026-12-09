@@ -3,25 +3,10 @@ from typing import Final
 import numpy as np
 from numpy.typing import NDArray
 
-from beemodel.fitting import h_e, h_l, h_p
-
-# Convolution weights
-
-
-def stay(S: float, h_x: NDArray[np.float64]) -> NDArray[np.float64]:
-    k = np.arange(len(h_x))
-    s_x: NDArray[np.float64] = S**k * np.r_[1.0, np.cumprod(1 - h_x[1:])]
-    return s_x
-
-
-def move(S: float, h_x: NDArray[np.float64]) -> NDArray[np.float64]:
-    m_x: NDArray[np.float64] = np.r_[0.0, S * h_x[1:] * stay(S, h_x)[:-1]]
-    return m_x
-
-
 # Eggs
 
 S_e: Final = 0.97
+t_e: Final = 3
 
 
 def E(i: int) -> float:
@@ -33,34 +18,36 @@ def e_0(days: int) -> NDArray[np.float64]:
 
 
 def P_e(days: int) -> NDArray[np.float64]:
-    return np.convolve(e_0(days), stay(S_e, h_e))[:days]
+    return np.convolve(e_0(days), S_e ** np.arange(t_e))[:days]
 
 
 def l_0(days: int) -> NDArray[np.float64]:
-    return np.convolve(e_0(days), move(S_e, h_e))[:days]
+    return np.convolve(e_0(days), np.r_[np.zeros(t_e), S_e**t_e])[:days]
 
 
 # Larvae
 
 S_l: Final = 0.99
+t_l: Final = 5
 
 
 def P_l(days: int) -> NDArray[np.float64]:
-    return np.convolve(l_0(days), stay(S_l, h_l))[:days]
+    return np.convolve(l_0(days), S_l ** np.arange(t_l))[:days]
 
 
 def p_0(days: int) -> NDArray[np.float64]:
-    return np.convolve(l_0(days), move(S_l, h_l))[:days]
+    return np.convolve(l_0(days), np.r_[np.zeros(t_l), S_l**t_l])[:days]
 
 
 # Pupae
 
 S_p: Final = 0.999
+t_p: Final = 12
 
 
 def P_p(days: int) -> NDArray[np.float64]:
-    return np.convolve(p_0(days), stay(S_p, h_p))[:days]
+    return np.convolve(p_0(days), S_p ** np.arange(t_p))[:days]
 
 
 def w_0(days: int) -> NDArray[np.float64]:
-    return np.convolve(p_0(days), move(S_p, h_p))[:days]
+    return np.convolve(p_0(days), np.r_[np.zeros(t_p), S_p**t_p])[:days]

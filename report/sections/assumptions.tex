@@ -19,13 +19,7 @@
     $k$ & Age class: days spent in the current bucket \\ \hline
     $E_i$ & Number of worker (fertilized) eggs the queen lays on day $i$ \\ \hline
     $\delta_i$ & Ratio of unfertilized to fertilized eggs laid on day $i$ \\ \hline
-    $x$ & Brood bucket: $e$, $l$, or $p$ \\ \hline
-    $t_d$ & Number of days spent as a drone \\ \hline
-    $\mu_x,\ \sigma_x$ & Mean and standard deviation of the hours spent in brood bucket $x$ \\ \hline
-    $\Phi$ & Cumulative distribution function of the standard normal distribution \\ \hline
-    $t_r$ & Start of 8-hour window $r$ after capping (h) \\ \hline
-    $n_r$ & Number of adults that emerged in window $r$ \\ \hline
-    $h_e(k),\ h_l(k),\ h_p(k)$ & Probability that an egg, larva, pupa of age $k$ moves to the next bucket that day \\ \hline
+    $t_e,\ t_l,\ t_p,\ t_d$ & Number of days spent as an egg, larva, pupa, drone \\ \hline
     $t_{f,i}$ & Number of days spent as a forager, on day $i$ \\ \hline
     $S_e,\ S_l,\ S_p,\ S_w,\ S_f,\ S_d$ & Probability that an egg, larva, pupa, worker, forager, drone survives one day \\ \hline
     $e_{k,i},\ l_{k,i},\ p_{k,i},\ w_{k,i},\ f_{k,i},\ d_{k,i}$ & Number of eggs, larvae, pupae, workers, foragers, drones in age class $k$ on day $i$ \\ \hline
@@ -56,9 +50,7 @@
     \hline
     Symbol & Value & Source \\ \hline
     $E_i$ & 1500 & \cite[Table~4]{torres2015} \\ \hline
-    $\mu_e,\ \sigma_e$ & 72.93 h, 2.04 h & \cite{stefanec2025} \\ \hline
-    $\mu_l,\ \sigma_l$ & 114.5 h, 4.3 h & \cite{harbo1992} \\ \hline
-    $\mu_p,\ \sigma_p$ & 287.2 h, 6.5 h & fitted to \cite[Table~1]{oddie2018} \\ \hline
+    $t_e,\ t_l,\ t_p$ & 3 d, 5 d, 12 d & \cite{stefanec2025, harbo1992, oddie2018}, \cite[Table~2]{torres2015} \\ \hline
     $S_e,\ S_l,\ S_p,\ S_w$ & 0.97, 0.99, 0.999, 0.985 & \cite[Table~3]{torres2015} \\ \hline
     $\beta_0,\ \beta_1,\ \beta_2$ & $-7.379$, 0.0764, 0.0572 & fitted to \cite{colin2022, colin2022data} \\ \hline
     $S_f$ & $1-1/7.4\approx0.865$ & \cite{rueppell2009} \\ \hline

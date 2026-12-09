@@ -18,9 +18,6 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
   \begin{tabular}{|l|l|l|l|}
     \hline
     Data & Measured & Gives & Source \\ \hline
-    Egg hatch time & 58 eggs: $72.93\pm2.04$ h & $\mu_e,\ \sigma_e$ & \cite{stefanec2025} \\ \hline
-    Larva hatch to capping & 180 larvae: $114.5\pm4.3$ h & $\mu_l,\ \sigma_l$ & \cite{harbo1992} \\ \hline
-    Pupa capping to emergence & 705 bees in 8-h windows & $t_r,\ n_r$ & \cite[Table~1]{oddie2018} \\ \hline
     First day of foraging & 10,814 days of 721 bees & $k_d,\ y_d$ & \cite{colin2022, colin2022data} \\ \hline
     Temperature at Colin's sites & ERA5 daily means & $T_d$ & \cite{hersbach2020} \\ \hline
     Ames 8 WSW temperature & 1991--2020 daily normals & $F_i$ & \cite{noaa2021normals} \\ \hline
@@ -28,14 +25,6 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
   \caption{Data we fit.}
   \label{tab:data}
 \end{table}
-
-\subsubsection{Brood Development Times}
-\begin{align}
-	\mu_p & =\frac{\sum_r n_r\,(t_r+4)}{\sum_r n_r},\qquad
-	\sigma_p=\sqrt{\frac{\sum_r n_r\,(t_r+4-\mu_p)^2}{\sum_r n_r}} \\
-	h_x(k) & =\frac{\Phi\!\left(\frac{24(k+\frac12)-\mu_x}{\sigma_x}\right)-\Phi\!\left(\frac{24(k-\frac12)-\mu_x}{\sigma_x}\right)}{1-\Phi\!\left(\frac{24(k-\frac12)-\mu_x}{\sigma_x}\right)}
-\end{align}
-\modelcode{fitting}{11}{32}
 
 \subsubsection{Age at First Foraging}
 \begin{align}
@@ -46,7 +35,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 	& =\sum_{d}\bigl[y_dz_d-\ln(1+e^{z_d})\bigr] \\
 	(\beta_0,\beta_1,\beta_2) & =\arg\max\ell=\arg\min(-\ell)
 \end{align}
-\modelcode{fitting}{34}{52}
+\modelcode{fitting}{9}{27}
 
 \subsubsection{Temperature}
 \begin{align}
@@ -61,27 +50,27 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 \subsection{Model Equations}
 \subsubsection{Eggs}
 \begin{align}
-	e_{k,i} & =S_e\bigl(1-h_e(k)\bigr)\,e_{k-1,i-1}=\cdots=\boxed{e_{0,i-k}\,S_e^{k}\prod_{m=1}^{k}\bigl(1-h_e(m)\bigr)},\qquad e_{0,i}=E_i \\
-	P_{e,i} & =\sum_{k\ge0}e_{k,i}=\sum_{k\ge0}e_{0,i-k}\,S_e^{k}\prod_{m=1}^{k}\bigl(1-h_e(m)\bigr) \\
-	l_{0,i} & =\sum_{k\ge1}S_e\,h_e(k)\,e_{k-1,i-1}=\sum_{k\ge1}e_{0,i-k}\,S_e^{k}\,h_e(k)\prod_{m=1}^{k-1}\bigl(1-h_e(m)\bigr)
+	e_{k,i} & =S_e\,e_{k-1,i-1}=\cdots=\boxed{e_{0,i-k}\,S_e^{k}},\qquad 0\le k\le t_e-1,\qquad e_{0,i}=E_i \\
+	P_{e,i} & =\sum_{k=0}^{t_e-1}e_{k,i}=\sum_{k=0}^{t_e-1}e_{0,i-k}\,S_e^{k} \\
+	l_{0,i} & =S_e\,e_{t_e-1,i-1}=e_{0,i-t_e}\,S_e^{t_e}
 \end{align}
-\modelcode{brood}{8}{41}
+\modelcode{brood}{6}{25}
 
 \subsubsection{Larvae}
 \begin{align}
-	l_{k,i} & =S_l\bigl(1-h_l(k)\bigr)\,l_{k-1,i-1}=\cdots=\boxed{l_{0,i-k}\,S_l^{k}\prod_{m=1}^{k}\bigl(1-h_l(m)\bigr)} \\
-	P_{l,i} & =\sum_{k\ge0}l_{k,i}=\sum_{k\ge0}l_{0,i-k}\,S_l^{k}\prod_{m=1}^{k}\bigl(1-h_l(m)\bigr) \\
-	p_{0,i} & =\sum_{k\ge1}S_l\,h_l(k)\,l_{k-1,i-1}=\sum_{k\ge1}l_{0,i-k}\,S_l^{k}\,h_l(k)\prod_{m=1}^{k-1}\bigl(1-h_l(m)\bigr)
+	l_{k,i} & =S_l\,l_{k-1,i-1}=\cdots=\boxed{l_{0,i-k}\,S_l^{k}},\qquad 0\le k\le t_l-1 \\
+	P_{l,i} & =\sum_{k=0}^{t_l-1}l_{k,i}=\sum_{k=0}^{t_l-1}l_{0,i-k}\,S_l^{k} \\
+	p_{0,i} & =S_l\,l_{t_l-1,i-1}=l_{0,i-t_l}\,S_l^{t_l}
 \end{align}
-\modelcode{brood}{43}{54}
+\modelcode{brood}{28}{39}
 
 \subsubsection{Pupae}
 \begin{align}
-	p_{k,i} & =S_p\bigl(1-h_p(k)\bigr)\,p_{k-1,i-1}=\cdots=\boxed{p_{0,i-k}\,S_p^{k}\prod_{m=1}^{k}\bigl(1-h_p(m)\bigr)} \\
-	P_{p,i} & =\sum_{k\ge0}p_{k,i}=\sum_{k\ge0}p_{0,i-k}\,S_p^{k}\prod_{m=1}^{k}\bigl(1-h_p(m)\bigr) \\
-	w_{0,i} & =\sum_{k\ge1}S_p\,h_p(k)\,p_{k-1,i-1}=\sum_{k\ge1}p_{0,i-k}\,S_p^{k}\,h_p(k)\prod_{m=1}^{k-1}\bigl(1-h_p(m)\bigr)
+	p_{k,i} & =S_p\,p_{k-1,i-1}=\cdots=\boxed{p_{0,i-k}\,S_p^{k}},\qquad 0\le k\le t_p-1 \\
+	P_{p,i} & =\sum_{k=0}^{t_p-1}p_{k,i}=\sum_{k=0}^{t_p-1}p_{0,i-k}\,S_p^{k} \\
+	w_{0,i} & =S_p\,p_{t_p-1,i-1}=p_{0,i-t_p}\,S_p^{t_p}
 \end{align}
-\modelcode{brood}{56}{66}
+\modelcode{brood}{42}{53}
 
 \subsubsection{Workers}
 \begin{align}

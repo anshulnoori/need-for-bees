@@ -6,17 +6,16 @@ from beemodel.brood import E, P_e, P_l, P_p
 
 
 def step_buckets(days):
-    """Age every class one day at a time with S (1 - h) and S h, no convolution."""
-    buckets = [(brood.S_e, fitting.h_e), (brood.S_l, fitting.h_l), (brood.S_p, fitting.h_p)]
-    ages = [[0.0] * 16 for _ in buckets]
+    """Age every class one day at a time, no convolution."""
+    buckets = [(brood.S_e, brood.t_e), (brood.S_l, brood.t_l), (brood.S_p, brood.t_p)]
+    ages = [[0.0] * t for _, t in buckets]
     totals = []
     for i in range(days):
         new = E(i)
-        for b, (S, h) in enumerate(buckets):
+        for b, (S, _) in enumerate(buckets):
             old = ages[b]
-            moved = sum(S * h[k] * old[k - 1] for k in range(1, 16))
-            ages[b] = [new] + [S * (1 - h[k]) * old[k - 1] for k in range(1, 16)]
-            new = moved
+            ages[b] = [new] + [S * x for x in old[:-1]]
+            new = S * old[-1]
         totals.append((*(sum(a) for a in ages), new))
     return totals
 
@@ -27,29 +26,12 @@ def test_convolutions_match_day_by_day_steps():
         assert got == pytest.approx([t[x] for t in steps])
 
 
-@pytest.mark.parametrize("x", ["e", "l", "p"])
-def test_days_in_bucket_are_a_normal_time_rounded_to_the_nearest_day(x):
-    # A bee entering at the start of day 0 and leaving t hours later moves on at the start of
-    # the nearest day, so she spends round(t / 24) days in the bucket.
-    mu, sigma = getattr(fitting, f"mu_{x}"), getattr(fitting, f"sigma_{x}")
-    t = np.random.default_rng(0).normal(mu, sigma, 1_000_000)
-    expected = np.bincount(np.floor(t / 24 + 0.5).astype(int), minlength=16)[:16] / len(t)
-    h = getattr(fitting, f"h_{x}")
-    stay = np.r_[1, np.cumprod(1 - h[1:])]
-    leave = np.r_[0, h[1:] * stay[:-1]]
-    assert leave == pytest.approx(expected, abs=2e-3)
-
-
-def test_pupa_fit_matches_oddie_table_1():
-    mids = np.array([268, 276, 284, 292, 300, 308])
-    n = np.array([3, 84, 298, 272, 44, 4])
-    assert fitting.mu_p == pytest.approx((n * mids).sum() / 705)
-    assert fitting.sigma_p == pytest.approx(np.sqrt((n * (mids - fitting.mu_p) ** 2).sum() / 705))
-
-
-def test_no_eggs_before_day_0():
+def test_first_workers_emerge_on_day_20():
+    # 3 + 5 + 12 = 20 days: 1500 S_e^3 S_l^5 S_p^12 eggs laid on day 0 become workers on day 20.
     assert E(-1) == 0
-    assert P_l(5)[1] < 1e-9 and brood.w_0(30)[15] < 1e-3
+    w_0 = brood.w_0(30)
+    assert w_0[19] == 0
+    assert w_0[20] == pytest.approx(1500 * 0.97**3 * 0.99**5 * 0.999**12)
 
 
 def test_fit_solves_the_logistic_score_equations():
