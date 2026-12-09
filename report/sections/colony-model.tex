@@ -12,67 +12,41 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 \subsection{Seasonal Egg Laying}
 \fillin{The egg-laying curve, where it comes from, and what it looks like over a year.}
 
-\subsection{Model Equations}
-\subsubsection{Time in Each Brood Bucket}
+\subsection{Fitting the Data}
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|l|l|l|l|}
+    \hline
+    Data & Measured & Gives & Source \\ \hline
+    Egg hatch time & 58 eggs: $72.93\pm2.04$ h & $\mu_e,\ \sigma_e$ & \cite{stefanec2025} \\ \hline
+    Larva hatch to capping & 180 larvae: $114.5\pm4.3$ h & $\mu_l,\ \sigma_l$ & \cite{harbo1992} \\ \hline
+    Pupa capping to emergence & 705 bees in 8-h windows & $t_r,\ n_r$ & \cite[Table~1]{oddie2018} \\ \hline
+    First day of foraging & 10,814 days of 721 bees & $k_d,\ y_d$ & \cite{colin2022, colin2022data} \\ \hline
+    Temperature at Colin's sites & ERA5 daily means & $T_d$ & \cite{hersbach2020} \\ \hline
+    Ames 8 WSW temperature & 1991--2020 daily normals & $F_i$ & \cite{noaa2021normals} \\ \hline
+  \end{tabular}
+  \caption{Data we fit.}
+  \label{tab:data}
+\end{table}
+
+\subsubsection{Brood Development Times}
 \begin{align}
+	\mu_p & =\frac{\sum_r n_r\,(t_r+4)}{\sum_r n_r},\qquad
+	\sigma_p=\sqrt{\frac{\sum_r n_r\,(t_r+4-\mu_p)^2}{\sum_r n_r}} \\
 	h_x(k) & =\frac{\Phi\!\left(\frac{24(k+\frac12)-\mu_x}{\sigma_x}\right)-\Phi\!\left(\frac{24(k-\frac12)-\mu_x}{\sigma_x}\right)}{1-\Phi\!\left(\frac{24(k-\frac12)-\mu_x}{\sigma_x}\right)}
 \end{align}
-\modelcode{15}{32}
+\modelcode{fitting}{11}{32}
 
-\subsubsection{Eggs}
-\begin{align}
-	e_{k,i} & =S_e\bigl(1-h_e(k)\bigr)\,e_{k-1,i-1}=\cdots=\boxed{e_{0,i-k}\,S_e^{k}\prod_{m=1}^{k}\bigl(1-h_e(m)\bigr)},\qquad e_{0,i}=E_i \\
-	P_{e,i} & =\sum_{k\ge0}e_{k,i}=\sum_{k\ge0}e_{0,i-k}\,S_e^{k}\prod_{m=1}^{k}\bigl(1-h_e(m)\bigr) \\
-	l_{0,i} & =\sum_{k\ge1}S_e\,h_e(k)\,e_{k-1,i-1}=\sum_{k\ge1}e_{0,i-k}\,S_e^{k}\,h_e(k)\prod_{m=1}^{k-1}\bigl(1-h_e(m)\bigr)
-\end{align}
-\modelcode{35}{50}
-
-\subsubsection{Larvae}
-\begin{align}
-	l_{k,i} & =S_l\bigl(1-h_l(k)\bigr)\,l_{k-1,i-1}=\cdots=\boxed{l_{0,i-k}\,S_l^{k}\prod_{m=1}^{k}\bigl(1-h_l(m)\bigr)} \\
-	P_{l,i} & =\sum_{k\ge0}l_{k,i}=\sum_{k\ge0}l_{0,i-k}\,S_l^{k}\prod_{m=1}^{k}\bigl(1-h_l(m)\bigr) \\
-	p_{0,i} & =\sum_{k\ge1}S_l\,h_l(k)\,l_{k-1,i-1}=\sum_{k\ge1}l_{0,i-k}\,S_l^{k}\,h_l(k)\prod_{m=1}^{k-1}\bigl(1-h_l(m)\bigr)
-\end{align}
-\modelcode{53}{64}
-
-\subsubsection{Pupae}
-\begin{align}
-	p_{k,i} & =S_p\bigl(1-h_p(k)\bigr)\,p_{k-1,i-1}=\cdots=\boxed{p_{0,i-k}\,S_p^{k}\prod_{m=1}^{k}\bigl(1-h_p(m)\bigr)} \\
-	P_{p,i} & =\sum_{k\ge0}p_{k,i}=\sum_{k\ge0}p_{0,i-k}\,S_p^{k}\prod_{m=1}^{k}\bigl(1-h_p(m)\bigr) \\
-	w_{0,i} & =\sum_{k\ge1}S_p\,h_p(k)\,p_{k-1,i-1}=\sum_{k\ge1}p_{0,i-k}\,S_p^{k}\,h_p(k)\prod_{m=1}^{k-1}\bigl(1-h_p(m)\bigr)
-\end{align}
-\modelcode{67}{82}
-
-\subsubsection{Workers}
+\subsubsection{Age at First Foraging}
 \begin{align}
 	h_w(k,T) & =\frac{1}{1+e^{-(\beta_0+\beta_1k+\beta_2T)}} \\
 	z_d & =\beta_0+\beta_1k_d+\beta_2T_d \\
 	\ell & =\ln\prod_{d}h_w(k_d,T_d)^{y_d}\bigl(1-h_w(k_d,T_d)\bigr)^{1-y_d} \nonumber \\
 	& =\sum_{d}\Bigl[y_d\ln h_w(k_d,T_d)+(1-y_d)\ln\bigl(1-h_w(k_d,T_d)\bigr)\Bigr] \nonumber \\
 	& =\sum_{d}\bigl[y_dz_d-\ln(1+e^{z_d})\bigr] \\
-	(\beta_0,\beta_1,\beta_2) & =\arg\max\ell=\arg\min(-\ell) \\
-	w_{k,i} & =S_w\bigl(1-h_w(k,T_i)\bigr)\,w_{k-1,i-1} \\
-	P_{w,i} & =\sum_{k\ge0}w_{k,i} \\
-	f_{0,i} & =\sum_{k\ge1}S_w\,h_w(k,T_i)\,w_{k-1,i-1}
+	(\beta_0,\beta_1,\beta_2) & =\arg\max\ell=\arg\min(-\ell)
 \end{align}
-\modelcode{85}{112}
-
-\subsubsection{Foragers}
-\begin{align}
-	S_{f,i} & =\begin{cases}S_f & T_i\ge T_{\min}\\ S_w & T_i<T_{\min}\end{cases},\qquad t_{f,i}=\begin{cases}42 & T_i\ge T_{\min}\\ 179 & T_i<T_{\min}\end{cases} \\
-	f_{k,i} & =\begin{cases}S_{f,i}\,f_{k-1,i-1}=S_{f,i}S_{f,i-1}\,f_{k-2,i-2}=\cdots=f_{0,i-k}\displaystyle\prod_{m=0}^{k-1}S_{f,i-m} & 1\le k\le t_{f,i}-1\\ 0 & k\ge t_{f,i}\end{cases} \\
-	P_{f,i} & =\sum_{k=0}^{t_{f,i}-1}f_{k,i}
-\end{align}
-\modelcode{115}{143}
-
-\subsubsection{Drones}
-\begin{align}
-	d_{k,i} & =S_d\,d_{k-1,i-1}=\cdots=S_d^{k}\,d_{0,i-k}=\delta_{i-k}E_{i-k}\,S_d^{k},
-	\qquad d_{0,i}=\delta_iE_i,\quad 0\le k\le t_d-1 \\
-	P_{d,i} & =\sum_{k=0}^{t_d-1}\delta_{i-k}E_{i-k}\,S_d^{k}
-	=\delta_iE_i+\delta_{i-1}E_{i-1}\,S_d+\cdots+\delta_{i-t_d+1}E_{i-t_d+1}\,S_d^{t_d-1}
-\end{align}
-\modelcode{146}{155}
+\modelcode{fitting}{34}{52}
 
 \subsubsection{Temperature}
 \begin{align}
@@ -82,7 +56,57 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 	b_n=-\frac{2\operatorname{Im}X_n}{365}=\frac{2}{365}\sum_{i=0}^{364}F_i\sin\frac{2\pi n i}{365} \\
 	T_i & =\frac{a_0}{2}+\sum_{n=1}^{H}\left(a_n\cos\frac{2\pi n i}{365}+b_n\sin\frac{2\pi n i}{365}\right)
 \end{align}
-\modelcode{158}{175}
+\modelcode{temperature}{9}{31}
+
+\subsection{Model Equations}
+\subsubsection{Eggs}
+\begin{align}
+	e_{k,i} & =S_e\bigl(1-h_e(k)\bigr)\,e_{k-1,i-1}=\cdots=\boxed{e_{0,i-k}\,S_e^{k}\prod_{m=1}^{k}\bigl(1-h_e(m)\bigr)},\qquad e_{0,i}=E_i \\
+	P_{e,i} & =\sum_{k\ge0}e_{k,i}=\sum_{k\ge0}e_{0,i-k}\,S_e^{k}\prod_{m=1}^{k}\bigl(1-h_e(m)\bigr) \\
+	l_{0,i} & =\sum_{k\ge1}S_e\,h_e(k)\,e_{k-1,i-1}=\sum_{k\ge1}e_{0,i-k}\,S_e^{k}\,h_e(k)\prod_{m=1}^{k-1}\bigl(1-h_e(m)\bigr)
+\end{align}
+\modelcode{brood}{8}{41}
+
+\subsubsection{Larvae}
+\begin{align}
+	l_{k,i} & =S_l\bigl(1-h_l(k)\bigr)\,l_{k-1,i-1}=\cdots=\boxed{l_{0,i-k}\,S_l^{k}\prod_{m=1}^{k}\bigl(1-h_l(m)\bigr)} \\
+	P_{l,i} & =\sum_{k\ge0}l_{k,i}=\sum_{k\ge0}l_{0,i-k}\,S_l^{k}\prod_{m=1}^{k}\bigl(1-h_l(m)\bigr) \\
+	p_{0,i} & =\sum_{k\ge1}S_l\,h_l(k)\,l_{k-1,i-1}=\sum_{k\ge1}l_{0,i-k}\,S_l^{k}\,h_l(k)\prod_{m=1}^{k-1}\bigl(1-h_l(m)\bigr)
+\end{align}
+\modelcode{brood}{43}{54}
+
+\subsubsection{Pupae}
+\begin{align}
+	p_{k,i} & =S_p\bigl(1-h_p(k)\bigr)\,p_{k-1,i-1}=\cdots=\boxed{p_{0,i-k}\,S_p^{k}\prod_{m=1}^{k}\bigl(1-h_p(m)\bigr)} \\
+	P_{p,i} & =\sum_{k\ge0}p_{k,i}=\sum_{k\ge0}p_{0,i-k}\,S_p^{k}\prod_{m=1}^{k}\bigl(1-h_p(m)\bigr) \\
+	w_{0,i} & =\sum_{k\ge1}S_p\,h_p(k)\,p_{k-1,i-1}=\sum_{k\ge1}p_{0,i-k}\,S_p^{k}\,h_p(k)\prod_{m=1}^{k-1}\bigl(1-h_p(m)\bigr)
+\end{align}
+\modelcode{brood}{56}{66}
+
+\subsubsection{Workers}
+\begin{align}
+	w_{k,i} & =S_w\bigl(1-h_w(k,T_i)\bigr)\,w_{k-1,i-1} \\
+	P_{w,i} & =\sum_{k\ge0}w_{k,i} \\
+	f_{0,i} & =\sum_{k\ge1}S_w\,h_w(k,T_i)\,w_{k-1,i-1}
+\end{align}
+\modelcode{adults}{7}{16}
+
+\subsubsection{Foragers}
+\begin{align}
+	S_{f,i} & =\begin{cases}S_f & T_i\ge T_{\min}\\ S_w & T_i<T_{\min}\end{cases},\qquad t_{f,i}=\begin{cases}42 & T_i\ge T_{\min}\\ 179 & T_i<T_{\min}\end{cases} \\
+	f_{k,i} & =\begin{cases}S_{f,i}\,f_{k-1,i-1}=S_{f,i}S_{f,i-1}\,f_{k-2,i-2}=\cdots=f_{0,i-k}\displaystyle\prod_{m=0}^{k-1}S_{f,i-m} & 1\le k\le t_{f,i}-1\\ 0 & k\ge t_{f,i}\end{cases} \\
+	P_{f,i} & =\sum_{k=0}^{t_{f,i}-1}f_{k,i}
+\end{align}
+\modelcode{adults}{18}{51}
+
+\subsubsection{Drones}
+\begin{align}
+	d_{k,i} & =S_d\,d_{k-1,i-1}=\cdots=S_d^{k}\,d_{0,i-k}=\delta_{i-k}E_{i-k}\,S_d^{k},
+	\qquad d_{0,i}=\delta_iE_i,\quad 0\le k\le t_d-1 \\
+	P_{d,i} & =\sum_{k=0}^{t_d-1}\delta_{i-k}E_{i-k}\,S_d^{k}
+	=\delta_iE_i+\delta_{i-1}E_{i-1}\,S_d+\cdots+\delta_{i-t_d+1}E_{i-t_d+1}\,S_d^{t_d-1}
+\end{align}
+\modelcode{drones}{5}{16}
 
 \subsection{Steady State}
 \fillin{The steady-state colony from geometric series, and the check against Table 4 of~\cite{torres2015}.}

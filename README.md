@@ -16,7 +16,7 @@ _PLoS ONE_ 10(7): e0130966, and takes its default values from that paper.
 ## Status
 
 We are rebuilding the colony model from scratch, one section at a time: math first,
-then code in `src/beemodel/model.py`. Earlier versions are in the Git history.
+then code in `src/beemodel/`: `fitting.py`, `temperature.py`, `brood.py`, `adults.py`, `drones.py`. Earlier versions are in the Git history.
 `season.py`, `parameters.py`, and the stubs for the full Torres model are still here.
 
 ## Setup

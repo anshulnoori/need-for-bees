@@ -41,4 +41,10 @@ addopts = "-m 'not calibration'"
 
 [tool.mypy]
 strict = true
-files = ["src/beemodel/model.py"]
+files = [
+    "src/beemodel/fitting.py",
+    "src/beemodel/temperature.py",
+    "src/beemodel/brood.py",
+    "src/beemodel/adults.py",
+    "src/beemodel/drones.py",
+]

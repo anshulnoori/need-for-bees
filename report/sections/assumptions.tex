@@ -7,11 +7,14 @@
 \end{enumerate}
 
 \subsection{Notation}
-\begin{table}[h]
-  \centering
-  \begin{tabular}{|l|p{0.55\linewidth}|}
-    \hline
-    Variable & Description \\ \hline
+\begin{longtable}{|p{0.3\linewidth}|p{0.6\linewidth}|}
+  \caption{Variables used in the colony model.}\label{tab:variables} \\
+  \hline
+  Variable & Description \\ \hline
+  \endfirsthead
+  \hline
+  Variable & Description \\ \hline
+  \endhead
     $i$ & Day \\ \hline
     $k$ & Age class: days spent in the current bucket \\ \hline
     $E_i$ & Number of worker (fertilized) eggs the queen lays on day $i$ \\ \hline
@@ -20,6 +23,8 @@
     $t_d$ & Number of days spent as a drone \\ \hline
     $\mu_x,\ \sigma_x$ & Mean and standard deviation of the hours spent in brood bucket $x$ \\ \hline
     $\Phi$ & Cumulative distribution function of the standard normal distribution \\ \hline
+    $t_r$ & Start of 8-hour window $r$ after capping (h) \\ \hline
+    $n_r$ & Number of adults that emerged in window $r$ \\ \hline
     $h_e(k),\ h_l(k),\ h_p(k)$ & Probability that an egg, larva, pupa of age $k$ moves to the next bucket that day \\ \hline
     $t_{f,i}$ & Number of days spent as a forager, on day $i$ \\ \hline
     $S_e,\ S_l,\ S_p,\ S_w,\ S_f,\ S_d$ & Probability that an egg, larva, pupa, worker, forager, drone survives one day \\ \hline
@@ -43,19 +48,25 @@
     $y_d$ & 1 if bee-day $d$ is the bee's first day of foraging, otherwise 0 \\ \hline
     $z_d$ & $\beta_0+\beta_1k_d+\beta_2T_d$ \\ \hline
     $\ell$ & Log-likelihood of the data \\ \hline
-  \end{tabular}
-  \caption{Variables used in the colony model.}
-  \label{tab:variables}
-\end{table}
+\end{longtable}
 
-\begin{table}[h]
+\begin{table}[H]
   \centering
-  \begin{tabular}{|l|c|c|c|c|}
+  \begin{tabular}{|l|l|l|}
     \hline
-    & Egg & Larva & Pupa & Drone \\ \hline
-    Time & $72.93\pm2.04$ h & $114.5\pm4.3$ h & $287.2\pm6.5$ h & 54 d \\ \hline
-    $S$ (per day) & 0.97 & 0.99 & 0.999 & 1 \\ \hline
+    Symbol & Value & Source \\ \hline
+    $E_i$ & 1500 & \cite[Table~4]{torres2015} \\ \hline
+    $\mu_e,\ \sigma_e$ & 72.93 h, 2.04 h & \cite{stefanec2025} \\ \hline
+    $\mu_l,\ \sigma_l$ & 114.5 h, 4.3 h & \cite{harbo1992} \\ \hline
+    $\mu_p,\ \sigma_p$ & 287.2 h, 6.5 h & fitted to \cite[Table~1]{oddie2018} \\ \hline
+    $S_e,\ S_l,\ S_p,\ S_w$ & 0.97, 0.99, 0.999, 0.985 & \cite[Table~3]{torres2015} \\ \hline
+    $\beta_0,\ \beta_1,\ \beta_2$ & $-7.379$, 0.0764, 0.0572 & fitted to \cite{colin2022, colin2022data} \\ \hline
+    $S_f$ & $1-1/7.4\approx0.865$ & \cite{rueppell2009} \\ \hline
+    $t_{f,i}$ & 42 d warm, 179 d cold & \cite{rueppell2009, torres2015} \\ \hline
+    $T_{\min}$ & $50\,^\circ$F & \cite{vincze2024, becsi2021} \\ \hline
+    $t_d$ & 54 d & \cite{rueppell2005} \\ \hline
+    $S_d$ & 1 & our simplification \\ \hline
   \end{tabular}
-  \caption{Time and daily survival in each bucket~\cite{stefanec2025, harbo1992, oddie2018, torres2015, rueppell2005}.}
+  \caption{Parameter values.}
   \label{tab:values}
 \end{table}
