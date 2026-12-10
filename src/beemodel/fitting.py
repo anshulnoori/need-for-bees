@@ -5,13 +5,13 @@ from scipy.optimize import minimize
 
 data = Path(__file__).parents[2] / "data"
 
-# Colin et al. 2022, Warren et al. 2024, Prado et al. 2020
+# Colin et al. 2022, Warren et al. 2024
 
-colin, warren, prado = (
+colin, warren = (
     np.loadtxt(data / f"{name}_bee_days.csv", delimiter=",", skiprows=1)
-    for name in ("colin2022", "warren2024", "prado2020")
+    for name in ("colin2022", "warren2024")
 )
-k_d, T_d, y_d = np.r_[colin, warren, prado].T
+k_d, T_d, y_d = np.r_[colin, warren].T
 
 
 def ell(beta: np.ndarray[tuple[int], np.dtype[np.float64]]) -> float:
