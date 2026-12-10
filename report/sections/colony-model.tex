@@ -1,18 +1,4 @@
-\section{Colony Population Model}
-\label{sec:colony-model}
-% Requirement 1: population of a honeybee colony over time.
-
-% Our model is inspired by Torres et al. Cite the paper wherever you
-% use its equations, parameter values, or data, and say what you changed or added.
-Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built on Schmickl and Crailsheim~\cite{schmickl2007} and Khoury et al.~\cite{khoury2011, khoury2013}. \fillin{Say what you kept, changed, and added.}
-
-\subsection{Stages of a Colony}
-\fillin{Buckets (eggs, larvae, pupae, workers, foragers) split into daily age classes: what each caste does and how bees move between them. A flow diagram helps.}
-
-\subsection{Seasonal Egg Laying}
-\fillin{The egg-laying curve, where it comes from, and what it looks like over a year.}
-
-\subsection{Fitting the Data}
+\section{Fitting the Data}
 \begin{table}[H]
   \centering
   \begin{tabular}{|l|l|l|l|}
@@ -26,7 +12,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
   \label{tab:data}
 \end{table}
 
-\subsubsection{Age at First Foraging}
+\subsection{$h_w(k,T)$}
 \begin{align}
 	h_w(k,T) & =\frac{1}{1+e^{-(\beta_0+\beta_1k+\beta_2T)}} \\
 	z_d & =\beta_0+\beta_1k_d+\beta_2T_d \\
@@ -37,7 +23,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 \end{align}
 \modelcode{fitting}{8}{26}
 
-\subsubsection{Temperature}
+\subsection{$T_i$}
 \begin{align}
 	X_n & =\sum_{i=0}^{364}F_i\,e^{-2\pi j n i/365}
 	=\sum_{i=0}^{364}F_i\cos\frac{2\pi n i}{365}-j\sum_{i=0}^{364}F_i\sin\frac{2\pi n i}{365} \\
@@ -47,8 +33,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 \end{align}
 \modelcode{temperature}{8}{30}
 
-\subsection{Model Equations}
-\subsubsection{Eggs}
+\section{Eggs}
 \begin{align}
 	e_{k,i} & =S_e\,e_{k-1,i-1}=\cdots=\boxed{e_{0,i-k}\,S_e^{k}},\qquad 0\le k\le t_e-1,\qquad e_{0,i}=E_i \\
 	P_{e,i} & =\sum_{k=0}^{t_e-1}e_{k,i}=\sum_{k=0}^{t_e-1}e_{0,i-k}\,S_e^{k} \\
@@ -56,7 +41,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 \end{align}
 \modelcode{brood}{4}{23}
 
-\subsubsection{Larvae}
+\section{Larvae}
 \begin{align}
 	l_{k,i} & =S_l\,l_{k-1,i-1}=\cdots=\boxed{l_{0,i-k}\,S_l^{k}},\qquad 0\le k\le t_l-1 \\
 	P_{l,i} & =\sum_{k=0}^{t_l-1}l_{k,i}=\sum_{k=0}^{t_l-1}l_{0,i-k}\,S_l^{k} \\
@@ -64,7 +49,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 \end{align}
 \modelcode{brood}{26}{37}
 
-\subsubsection{Pupae}
+\section{Pupae}
 \begin{align}
 	p_{k,i} & =S_p\,p_{k-1,i-1}=\cdots=\boxed{p_{0,i-k}\,S_p^{k}},\qquad 0\le k\le t_p-1 \\
 	P_{p,i} & =\sum_{k=0}^{t_p-1}p_{k,i}=\sum_{k=0}^{t_p-1}p_{0,i-k}\,S_p^{k} \\
@@ -72,7 +57,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 \end{align}
 \modelcode{brood}{40}{51}
 
-\subsubsection{Workers}
+\section{Workers}
 \begin{align}
 	w_{k,i} & =S_w\bigl(1-h_w(k,T_i)\bigr)\,w_{k-1,i-1} \\
 	P_{w,i} & =\sum_{k\ge0}w_{k,i} \\
@@ -80,7 +65,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 \end{align}
 \modelcode{adults}{5}{14}
 
-\subsubsection{Foragers}
+\section{Foragers}
 \begin{align}
 	S_{f,i} & =\begin{cases}S_f & T_i\ge T_{\min}\\ S_w & T_i<T_{\min}\end{cases},\qquad t_{f,i}=\begin{cases}42 & T_i\ge T_{\min}\\ 179 & T_i<T_{\min}\end{cases} \\
 	f_{k,i} & =\begin{cases}S_{f,i}\,f_{k-1,i-1}=S_{f,i}S_{f,i-1}\,f_{k-2,i-2}=\cdots=f_{0,i-k}\displaystyle\prod_{m=0}^{k-1}S_{f,i-m} & 1\le k\le t_{f,i}-1\\ 0 & k\ge t_{f,i}\end{cases} \\
@@ -88,7 +73,7 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 \end{align}
 \modelcode{adults}{16}{49}
 
-\subsubsection{Drones}
+\section{Drones}
 \begin{align}
 	d_{k,i} & =S_d\,d_{k-1,i-1}=\cdots=S_d^{k}\,d_{0,i-k}=\delta_{i-k}E_{i-k}\,S_d^{k},
 	\qquad d_{0,i}=\delta_iE_i,\quad 0\le k\le t_d-1 \\
@@ -96,18 +81,3 @@ Our model is inspired by Torres, Ricoy, and Roybal~\cite{torres2015}, who built 
 	=\delta_iE_i+\delta_{i-1}E_{i-1}\,S_d+\cdots+\delta_{i-t_d+1}E_{i-t_d+1}\,S_d^{t_d-1}
 \end{align}
 \modelcode{drones}{3}{14}
-
-\subsection{Steady State}
-\fillin{The steady-state colony from geometric series, and the check against Table 4 of~\cite{torres2015}.}
-
-\subsection{Solving the Model}
-\fillin{How you solved it numerically (method, time step, start date, initial colony).}
-
-\subsection{Results and Validation}
-\begin{figure}[h]
-  \centering
-  \figureorplaceholder{populations}{\textwidth}
-  \caption{Simulated eggs, larvae, pupae, hive bees, and foragers over one year.}
-  \label{fig:populations}
-\end{figure}
-\fillin{Compare the simulated winter low and summer peak with measured colony sizes, with citations.}

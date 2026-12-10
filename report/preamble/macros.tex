@@ -1,12 +1,5 @@
 % Red placeholder text. Search for \fillin before submitting; none should remain.
 \newcommand{\fillin}[1]{\textcolor{red}{[#1]}}
 
-% Include figures/<name>.pdf if `uv run bees` has written it, else a placeholder box.
-\newcommand{\figureorplaceholder}[2]{%
-  \IfFileExists{figures/#1.pdf}%
-    {\includegraphics[width=#2]{#1}}%
-    {\fbox{\parbox[c][0.3\textheight][c]{#2}{\centering\fillin{figures/#1.pdf: run \texttt{uv run bees}}}}}%
-}
-
 % Lines first..last of src/beemodel/<file>.py, numbered as in the file.
 \newcommand{\modelcode}[3]{\lstinputlisting[firstline=#2, lastline=#3, firstnumber=#2]{../src/beemodel/#1.py}}

@@ -1,4 +1,3 @@
-# Build the infographic first: main.tex includes build/infographic.pdf.
-@default_files = ('infographic.tex', 'main.tex');
+@default_files = ('main.tex');
 $pdf_mode = 1;
 $out_dir = 'build';

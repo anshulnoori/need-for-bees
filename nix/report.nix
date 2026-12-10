@@ -19,7 +19,7 @@
       fileset = lib.fileset.unions [../report ../src];
     };
   in {
-    # nix build .#report writes result/main.pdf and result/infographic.pdf.
+    # nix build .#report writes result/main.pdf.
     packages.report = pkgs.stdenvNoCC.mkDerivation {
       name = "need-for-bees-report";
       inherit src;
@@ -33,7 +33,7 @@
       '';
       installPhase = ''
         mkdir -p "$out"
-        cp build/main.pdf build/infographic.pdf "$out/"
+        cp build/main.pdf "$out/"
       '';
     };
 

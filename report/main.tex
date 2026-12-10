@@ -47,32 +47,17 @@
 \pagelimitend{ai}{0}{1}{AI Use Statement}
 \clearpage
 
-\pagelimitstart{summary}
-\input{sections/summary}
-\pagelimitend{summary}{0}{1}{Executive Summary}
-\clearpage
-
 \tableofcontents
 \clearpage
 
 % Main report: about 8-20 pages, 20 at most (teacher's rule).
 \pagelimitstart{main}
-\input{sections/introduction}
-\input{sections/assumptions}
+\input{sections/notation}
 \input{sections/colony-model}
-\input{sections/sensitivity}
-\input{sections/pollination}
-\input{sections/strengths-weaknesses}
-\input{sections/conclusion}
-\pagelimitend{main}{8}{20}{Main report}
+\pagelimitend{main}{0}{20}{Main report}
 \clearpage
 
-\input{sections/infographic}
-
 \printbibliography[heading=bibintoc, title=References]
-
-\appendix
-\input{sections/appendix-code}
 
 \totalpagelimit{25}{HiMCM PDF (all pages)}
 \end{document}
