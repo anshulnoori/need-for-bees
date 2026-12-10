@@ -58,14 +58,15 @@ def test_each_worker_age_class_splits_into_stayers_and_new_foragers(monkeypatch)
 
 
 def test_full_forager_bucket_is_a_geometric_sum(monkeypatch):
-    # Every day warm, f_0 = 1000: 1000 (1 + S_f + ... + S_f^41) = 1000 (1 - S_f^42) / (1 - S_f),
+    # Every day warm, f_0 = 1000 for 200 days: 1000 (1 + S_f + ... + S_f^199)
+    # = 1000 (1 - S_f^200) / (1 - S_f),
     # with S_f = 1 - 1/7.4 (Rueppell 2009 mean flight span).
     monkeypatch.setattr(adults, "T_min", -100)
     f: list[float] = []
     for i in range(200):
         f = adults.f_i(f, 1000.0, i)
     S_f = 1 - 1 / 7.4
-    assert sum(f) == pytest.approx(1000 * (1 - S_f**42) / (1 - S_f))
+    assert sum(f) == pytest.approx(1000 * (1 - S_f**200) / (1 - S_f))
 
 
 def test_delta_adds_drones_without_changing_worker_eggs(monkeypatch):
@@ -99,5 +100,3 @@ def test_foragers_get_hive_survival_on_cold_days():
     # Ames normals: 20.0 F on Jan 15 (day 14), 74.2 F on Jul 16 (day 196).
     assert adults.S_f_i(14) == adults.S_w
     assert adults.S_f_i(196) == adults.S_f
-    assert adults.t_f(14) == 179
-    assert adults.t_f(196) == 42

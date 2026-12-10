@@ -23,13 +23,8 @@ def S_f_i(i: int) -> float:
     return S_f if T(i) >= T_min else S_w
 
 
-def t_f(i: int) -> int:
-    return 42 if T(i) >= T_min else 179
-
-
 def f_i(f: list[float], f_0: float, i: int) -> list[float]:
-    f = [f_0, *(S_f_i(i) * x for x in f)]
-    return f[: t_f(i)]
+    return [f_0, *(S_f_i(i) * x for x in f)]
 
 
 # Workers and foragers, day by day
