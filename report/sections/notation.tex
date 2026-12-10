@@ -8,38 +8,26 @@
   Variable & Description \\ \hline
   \endhead
     $i$ & Day \\ \hline
-    $k$ & Age class: days spent in the current bucket \\ \hline
-    $E_i$ & Number of worker (fertilized) eggs the queen lays on day $i$ \\ \hline
-    $\delta_i$ & Ratio of unfertilized to fertilized eggs laid on day $i$ \\ \hline
-    $t_e,\ t_l,\ t_p,\ t_d$ & Number of days spent as an egg, larva, pupa, drone \\ \hline
-    $t_{f,i}$ & Number of days spent as a forager, on day $i$ \\ \hline
-    $S_e,\ S_l,\ S_p,\ S_w,\ S_f,\ S_d$ & Probability that an egg, larva, pupa, worker, forager, drone survives one day \\ \hline
+    $k$ & Age class: days spent in the current bucket \\ \hline\hline
     $e_{k,i},\ l_{k,i},\ p_{k,i},\ w_{k,i},\ f_{k,i},\ d_{k,i}$ & Number of eggs, larvae, pupae, workers, foragers, drones in age class $k$ on day $i$ \\ \hline
-    $P_{e,i},\ P_{l,i},\ P_{p,i},\ P_{w,i},\ P_{f,i},\ P_{d,i}$ & Total number of eggs, larvae, pupae, workers, foragers, drones on day $i$ \\ \hline
-    $B_i$ & Pollen stored in the hive on day $i$ \\ \hline
-    $N_i$ & Nectar stored in the hive on day $i$ \\ \hline
-    $F_i$ & NOAA 1991--2020 normal mean temperature on day $i$ ($^\circ$F) \\ \hline
-    $n$ & Frequency: number of full waves per year \\ \hline
-    $H$ & Number of waves in the temperature fit \\ \hline
-    $j$ & Imaginary unit, $j^2=-1$ \\ \hline
-    $X_n$ & Discrete Fourier transform of $F_i$ at frequency $n$ \\ \hline
-    $a_n,\ b_n$ & Fourier coefficients of $F_i$ at frequency $n$ \\ \hline
-    $T_i$ & Fitted mean air temperature on day $i$ ($^\circ$F) \\ \hline
-    $T_{\min}$ & Lowest daily mean temperature at which bees fly ($^\circ$F) \\ \hline
-    $S_{f,i}$ & Probability that a forager survives day $i$ \\ \hline
-    $x_i$ & Share of adult bees (workers and foragers) that are foragers, at the start of day $i$ \\ \hline
-    $\bar x$ & Forager share of a healthy colony \\ \hline
-    $h_w(k,T,x)$ & Probability that a worker of age $k$ becomes a forager on a day with mean temperature $T$ ($^\circ$F) and forager share $x$ \\ \hline
+    $P_{e,i},\ P_{l,i},\ P_{p,i},\ P_{w,i},\ P_{f,i},\ P_{d,i}$ & Total number of eggs, larvae, pupae, workers, foragers, drones on day $i$ \\ \hline\hline
+    $E_i$ & Number of worker (fertilized) eggs the queen lays on day $i$ \\ \hline
+    $\delta_i$ & Ratio of unfertilized to fertilized eggs laid on day $i$ \\ \hline\hline
+    $t_e,\ t_l,\ t_p,\ t_d$;\ $t_{f,i}$ & Number of days spent as an egg, larva, pupa, drone; as a forager on day $i$ \\ \hline
+    $S_e,\ S_l,\ S_p,\ S_w,\ S_f,\ S_d$;\ $S_{f,i}$ & Probability that an egg, larva, pupa, worker, forager, drone survives one day; that a forager survives day $i$ \\ \hline\hline
+    $h_w(k,T,r)$ & Probability that a worker of age $k$ becomes a forager on a day with mean temperature $T$ ($^\circ$F) and forager share $r$ \\ \hline
     $\beta_0,\ \beta_1,\ \beta_2,\ \beta_3$ & Coefficients of $h_w$ \\ \hline
-    $d$ & One bee-day in the data of Colin et al.: one tagged worker on one day before or on her first day of foraging \\ \hline
-    $k_d,\ T_d$ & Age of the bee and mean temperature ($^\circ$F) on bee-day $d$ \\ \hline
-    $y_d$ & 1 if bee-day $d$ is the bee's first day of foraging, otherwise 0 \\ \hline
+    $r_i$;\ $\bar r$ & Share of adult bees that are foragers on day $i$; in a healthy colony \\ \hline
+    $d$;\ $k_d,\ T_d,\ y_d$ & One bee-day of Colin et al.; the bee's age, the mean temperature ($^\circ$F), and 1 if it is her first day of foraging, else 0 \\ \hline
     $z_d$ & $\beta_0+\beta_1k_d+\beta_2T_d$ \\ \hline
-    $\ell$ & Log-likelihood of the data \\ \hline
-    $c$ & One colony in Fig.~2 of Huang and Robinson \\ \hline
-    $x_c$ & Share of old bees in colony $c$ \\ \hline
-    $y_c$ & Share of the young cohort of colony $c$ that started foraging during the trial \\ \hline
-    $\alpha$ & Intercept of the fit of $\ln y_c$ on $x_c$ \\ \hline
+    $\ell$ & Log-likelihood of the Colin et al.\ data \\ \hline
+    $c$;\ $r_c,\ y_c$ & One colony of Huang and Robinson; its share of old bees, and the share of its young bees that started foraging \\ \hline
+    $\alpha$ & Intercept of the fit of $\ln y_c$ on $r_c$ \\ \hline\hline
+    $T_i$;\ $T_{\min}$ & Fitted mean temperature on day $i$; lowest at which bees fly ($^\circ$F) \\ \hline
+    $F_i$ & NOAA normal mean temperature on day $i$ ($^\circ$F) \\ \hline
+    $n$;\ $H$ & Frequency (waves per year); number of waves in the fit \\ \hline
+    $j$ & $\sqrt{-1}$ \\ \hline
+    $X_n$;\ $a_n,\ b_n$ & Discrete Fourier transform of $F_i$; its cosine and sine coefficients, at frequency $n$ \\ \hline
 \end{longtable}
 
 \begin{table}[H]
@@ -47,17 +35,17 @@
   \begin{tabular}{|l|l|l|}
     \hline
     Symbol & Value & Source \\ \hline
-    $E_i$ & 1500 & \cite[Table~4]{torres2015} \\ \hline
+    $E_i$ & 1500 & \cite[Table~4]{torres2015} \\ \hline\hline
     $t_e,\ t_l,\ t_p$ & 3 d, 5 d, 12 d & \cite[Table~2]{torres2015} \\ \hline
+    $t_{f,i}$ & 42 d warm, 179 d cold & \cite{rueppell2009, torres2015} \\ \hline
+    $t_d$ & 54 d & \cite{rueppell2005} \\ \hline\hline
     $S_e,\ S_l,\ S_p,\ S_w$ & 0.97, 0.99, 0.999, 0.985 & \cite[Table~3]{torres2015} \\ \hline
+    $S_f$ & $1-1/7.4\approx0.865$ & \cite{rueppell2009} \\ \hline
+    $S_d$ & 1 & our simplification \\ \hline\hline
+    $T_{\min}$ & $50\,^\circ$F & \cite{vincze2024, becsi2021} \\ \hline\hline
     $\beta_0,\ \beta_1,\ \beta_2$ & $-7.379$, 0.0764, 0.0572 & fitted to \cite{colin2022, colin2022data} \\ \hline
     $\beta_3$ & $-7.07$ & fitted to \cite[Fig.~2]{huang1996}; \cite{huang1992, leoncini2004} \\ \hline
-    $\bar x$ & $1/(1+2.3)\approx0.303$ & \cite[Eq.~11]{torres2015} \\ \hline
-    $S_f$ & $1-1/7.4\approx0.865$ & \cite{rueppell2009} \\ \hline
-    $t_{f,i}$ & 42 d warm, 179 d cold & \cite{rueppell2009, torres2015} \\ \hline
-    $T_{\min}$ & $50\,^\circ$F & \cite{vincze2024, becsi2021} \\ \hline
-    $t_d$ & 54 d & \cite{rueppell2005} \\ \hline
-    $S_d$ & 1 & our simplification \\ \hline
+    $\bar r$ & $1/(1+2.3)\approx0.303$ & \cite[Eq.~11]{torres2015} \\ \hline
   \end{tabular}
   \caption{Parameter values.}
   \label{tab:values}

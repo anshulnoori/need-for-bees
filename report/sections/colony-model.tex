@@ -5,7 +5,7 @@
     \hline
     Data & Measured & Gives & Source \\ \hline
     First day of foraging & 10,814 days of 721 bees & $k_d,\ y_d$ & \cite{colin2022, colin2022data} \\ \hline
-    Foraging vs.\ share of old bees & 12 colonies & $x_c,\ y_c$ & \cite[Fig.~2]{huang1996} \\ \hline
+    Foraging vs.\ share of old bees & 12 colonies & $r_c,\ y_c$ & \cite[Fig.~2]{huang1996} \\ \hline
     Temperature at Colin's sites & ERA5 daily means & $T_d$ & \cite{hersbach2020} \\ \hline
     Ames 8 WSW temperature & 1991--2020 daily normals & $F_i$ & \cite{noaa2021normals} \\ \hline
   \end{tabular}
@@ -13,15 +13,15 @@
   \label{tab:data}
 \end{table}
 
-\subsection{$h_w(k,T,x)$}
+\subsection{$h_w(k,T,r)$}
 \begin{align}
-	h_w(k,T,x) & =\frac{1}{1+e^{-(\beta_0+\beta_1k+\beta_2T+\beta_3(x-\bar x))}},\qquad \bar x=\frac{1}{1+2.3} \\
+	h_w(k,T,r) & =\frac{1}{1+e^{-(\beta_0+\beta_1k+\beta_2T+\beta_3(r-\bar r))}},\qquad \bar r=\frac{1}{1+2.3} \\
 	z_d & =\beta_0+\beta_1k_d+\beta_2T_d \\
-	\ell & =\ln\prod_{d}h_w(k_d,T_d,\bar x)^{y_d}\bigl(1-h_w(k_d,T_d,\bar x)\bigr)^{1-y_d} \nonumber \\
-	& =\sum_{d}\Bigl[y_d\ln h_w(k_d,T_d,\bar x)+(1-y_d)\ln\bigl(1-h_w(k_d,T_d,\bar x)\bigr)\Bigr] \nonumber \\
+	\ell & =\ln\prod_{d}h_w(k_d,T_d,\bar r)^{y_d}\bigl(1-h_w(k_d,T_d,\bar r)\bigr)^{1-y_d} \nonumber \\
+	& =\sum_{d}\Bigl[y_d\ln h_w(k_d,T_d,\bar r)+(1-y_d)\ln\bigl(1-h_w(k_d,T_d,\bar r)\bigr)\Bigr] \nonumber \\
 	& =\sum_{d}\bigl[y_dz_d-\ln(1+e^{z_d})\bigr] \\
 	(\beta_0,\beta_1,\beta_2) & =\arg\max\ell=\arg\min(-\ell) \\
-	(\alpha,\beta_3) & =\arg\min\sum_{c}\bigl(\ln y_c-\alpha-\beta_3x_c\bigr)^2
+	(\alpha,\beta_3) & =\arg\min\sum_{c}\bigl(\ln y_c-\alpha-\beta_3r_c\bigr)^2
 \end{align}
 \modelcode{fitting}{8}{33}
 
@@ -61,10 +61,10 @@
 
 \section{Workers}
 \begin{align}
-	x_i & =\frac{P_{f,i-1}}{P_{w,i-1}+P_{f,i-1}} \\
-	w_{k,i} & =S_w\bigl(1-h_w(k,T_i,x_i)\bigr)\,w_{k-1,i-1} \\
+	r_i & =\frac{P_{f,i-1}}{P_{w,i-1}+P_{f,i-1}} \\
+	w_{k,i} & =S_w\bigl(1-h_w(k,T_i,r_i)\bigr)\,w_{k-1,i-1} \\
 	P_{w,i} & =\sum_{k\ge0}w_{k,i} \\
-	f_{0,i} & =\sum_{k\ge1}S_w\,h_w(k,T_i,x_i)\,w_{k-1,i-1}
+	f_{0,i} & =\sum_{k\ge1}S_w\,h_w(k,T_i,r_i)\,w_{k-1,i-1}
 \end{align}
 \modelcode{adults}{5}{14}
 

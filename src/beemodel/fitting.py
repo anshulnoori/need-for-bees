@@ -23,11 +23,11 @@ beta = minimize(neg_ell, np.zeros(3)).x
 
 # Huang and Robinson 1996
 
-x_c, y_c = np.loadtxt(data / "huang1996_fig2.csv", delimiter=",", skiprows=1).T / 100
-beta_3, alpha = np.polyfit(x_c, np.log(y_c), 1)
-x_bar = 1 / (1 + 2.3)
+r_c, y_c = np.loadtxt(data / "huang1996_fig2.csv", delimiter=",", skiprows=1).T / 100
+beta_3, alpha = np.polyfit(r_c, np.log(y_c), 1)
+r_bar = 1 / (1 + 2.3)
 
 
-def h_w(k: int, T_i: float, x_i: float) -> float:
-    z = beta[0] + beta[1] * k + beta[2] * T_i + beta_3 * (x_i - x_bar)
+def h_w(k: int, T_i: float, r_i: float) -> float:
+    z = beta[0] + beta[1] * k + beta[2] * T_i + beta_3 * (r_i - r_bar)
     return float(1 / (1 + np.exp(-z)))
