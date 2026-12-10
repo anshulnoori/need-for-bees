@@ -7,7 +7,7 @@
     First day of foraging & 10,814 days of 721 bees & $k_d,\ y_d$ & \cite{colin2022, colin2022data} \\ \hline
     Foraging vs.\ share of old bees & 12 colonies & $r_c,\ y_c$ & \cite[Fig.~2]{huang1996} \\ \hline
     Temperature at Colin's sites & ERA5 daily means & $T_d$ & \cite{hersbach2020} \\ \hline
-    Ames 8 WSW temperature & 1991--2020 daily normals & $F_i$ & \cite{noaa2021normals} \\ \hline
+    Davis 2 WSW Exp Farm temperature & 1991--2020 daily normals & $F_i$ & \cite{noaa2021normals} \\ \hline
   \end{tabular}
   \caption{Data we fit.}
   \label{tab:data}
@@ -80,7 +80,7 @@
 \begin{align}
 	\delta_i & =\arcsin\Bigl(0.39795\cos\Bigl(0.2163108 \nonumber \\
 	& \qquad+2\arctan\bigl(0.9671396\tan\bigl(0.0086\,((i\bmod365)-185)\bigr)\bigr)\Bigr)\Bigr) \\
-	D_i & =24-\frac{24}{\pi}\arccos\frac{\sin0.8333^\circ+\sin42.0208^\circ\sin\delta_i}{\cos42.0208^\circ\cos\delta_i} \\
+	D_i & =24-\frac{24}{\pi}\arccos\frac{\sin0.8333^\circ+\sin38.5350^\circ\sin\delta_i}{\cos38.5350^\circ\cos\delta_i} \\
 	Z_i & =0.284\log_{10}\max(1,\ 0.1\,D_i)\cdot0.797\log_{10}\max(1,\ 0.0006\,P_{f,i-1}) \\
 	d_{k,i} & =S_d\,d_{k-1,i-1}=\cdots=\boxed{d_{0,i-k}\,S_d^{k}},\qquad 0\le k\le t_d-1,\qquad d_{0,i}=\frac{Z_i}{1-Z_i}E_i \\
 	P_{d,i} & =\sum_{k=0}^{t_d-1}d_{k,i}=\sum_{k=0}^{t_d-1}d_{0,i-k}\,S_d^{k}

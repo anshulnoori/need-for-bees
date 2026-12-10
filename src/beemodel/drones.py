@@ -8,7 +8,7 @@ from beemodel.brood import e_0
 
 S_d = 1.0
 t_d = 54
-lat = np.radians(42.0208)
+lat = np.radians(38.5350)
 
 
 def D(i: NDArray[np.int_]) -> NDArray[np.float64]:

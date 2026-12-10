@@ -78,12 +78,12 @@ def test_drone_eggs_add_drones_without_changing_worker_eggs(monkeypatch):
     assert P_e(101) == pytest.approx(P_e_before)
 
 
-def test_day_length_matches_almanac_at_ames():
-    # Sunrise to sunset at 42.02 N (Ames, Iowa): about 15 h 13 min on June 21
-    # (day 171) and 9 h 9 min on December 21 (day 354).
+def test_day_length_matches_almanac_at_davis():
+    # Sunrise to sunset at 38.535 N (Davis, California), from the astral package:
+    # 14.85 h on June 21 (day 171) and 9.46 h on December 21 (day 354).
     D = drones.D(np.array([171, 354]))
-    assert D[0] == pytest.approx(15.22, abs=0.05)
-    assert D[1] == pytest.approx(9.15, abs=0.05)
+    assert D[0] == pytest.approx(14.85, abs=0.05)
+    assert D[1] == pytest.approx(9.46, abs=0.05)
 
 
 def test_fourier_coefficients_match_their_sums():
@@ -97,14 +97,14 @@ def test_fourier_coefficients_match_their_sums():
     assert temperature.b[0] == pytest.approx(0)
 
 
-def test_temperature_repeats_yearly_and_matches_ames():
+def test_temperature_repeats_yearly_and_matches_davis():
     assert temperature.T(400) == pytest.approx(temperature.T(35))
-    # NOAA normals, Ames 8 WSW: 20.0 F on Jan 15 (day 14), 74.2 F on Jul 16 (day 196).
-    assert temperature.T(14) == pytest.approx(20.0, abs=3.6)
-    assert temperature.T(196) == pytest.approx(74.2, abs=3.6)
+    # NOAA normals, Davis 2 WSW Exp Farm: 46.7 F on Jan 15 (day 14), 75.5 F on Jul 16 (day 196).
+    assert temperature.T(14) == pytest.approx(46.7, abs=3.6)
+    assert temperature.T(196) == pytest.approx(75.5, abs=3.6)
 
 
 def test_foragers_get_hive_survival_on_cold_days():
-    # Ames normals: 20.0 F on Jan 15 (day 14), 74.2 F on Jul 16 (day 196).
+    # Davis normals: 46.7 F on Jan 15 (day 14), 75.5 F on Jul 16 (day 196).
     assert adults.S_f_i(14) == adults.S_w
     assert adults.S_f_i(196) == adults.S_f

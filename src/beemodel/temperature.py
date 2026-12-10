@@ -5,9 +5,9 @@ from numpy.typing import NDArray
 
 from beemodel.fitting import data
 
-# NOAA 1991-2020 daily normals, Ames 8 WSW
+# NOAA 1991-2020 daily normals, Davis 2 WSW Exp Farm
 
-with open(data / "USC00130200.csv") as file:
+with open(data / "USC00042294.csv") as file:
     F: list[float] = [
         float(r["DLY-TAVG-NORMAL"]) for r in csv.DictReader(file) if r["DATE"] != "02-29"
     ]
