@@ -37,7 +37,12 @@ def test_first_workers_emerge_on_day_20():
 def test_fit_solves_the_logistic_score_equations():
     # At the maximum of ell, sum(y - h) = sum((y - h) k) = sum((y - h) T) = 0.
     # 509 of the 10,814 Colin et al. (2022) bee-days are foraging starts.
-    h = np.array([fitting.h_w(int(k), T) for k, T in zip(fitting.k_d, fitting.T_d, strict=True)])
+    h = np.array(
+        [
+            fitting.h_w(int(k), T, fitting.x_bar)
+            for k, T in zip(fitting.k_d, fitting.T_d, strict=True)
+        ]
+    )
     assert fitting.y_d.sum() == 509 and len(fitting.y_d) == 10_814
     for x in (np.ones_like(h), fitting.k_d, fitting.T_d):
         assert abs(np.sum((fitting.y_d - h) * x)) < 0.01 * np.sum(fitting.y_d * x)
@@ -46,8 +51,8 @@ def test_fit_solves_the_logistic_score_equations():
 def test_each_worker_age_class_splits_into_stayers_and_new_foragers(monkeypatch):
     # S_w = 0.985 and h_w = 1/4 at every age: 100 and 200 workers survive as 98.5 and 197,
     # a quarter of each becomes a forager, three quarters stay and age one day.
-    monkeypatch.setattr(adults, "h_w", lambda k, T_i: 0.25)
-    w, f_0 = adults.w_i([100.0, 200.0], 1000.0, 50)
+    monkeypatch.setattr(adults, "h_w", lambda k, T_i, x_i: 0.25)
+    w, f_0 = adults.w_i([100.0, 200.0], 1000.0, 50, 0.3)
     assert w == pytest.approx([1000.0, 0.75 * 98.5, 0.75 * 197])
     assert f_0 == pytest.approx(0.25 * (98.5 + 197))
 

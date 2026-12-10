@@ -5,7 +5,7 @@ from scipy.optimize import minimize
 
 data = Path(__file__).parents[2] / "data"
 
-# Age at first foraging
+# Colin et al. 2022
 
 k_d, T_d, y_d = np.loadtxt(data / "colin2022_bee_days.csv", delimiter=",", skiprows=1).T
 
@@ -21,6 +21,13 @@ def neg_ell(beta: np.ndarray[tuple[int], np.dtype[np.float64]]) -> float:
 
 beta = minimize(neg_ell, np.zeros(3)).x
 
+# Huang and Robinson 1996
 
-def h_w(k: int, T_i: float) -> float:
-    return float(1 / (1 + np.exp(-(beta[0] + beta[1] * k + beta[2] * T_i))))
+x_c, y_c = np.loadtxt(data / "huang1996_fig2.csv", delimiter=",", skiprows=1).T / 100
+beta_3, alpha = np.polyfit(x_c, np.log(y_c), 1)
+x_bar = 1 / (1 + 2.3)
+
+
+def h_w(k: int, T_i: float, x_i: float) -> float:
+    z = beta[0] + beta[1] * k + beta[2] * T_i + beta_3 * (x_i - x_bar)
+    return float(1 / (1 + np.exp(-z)))

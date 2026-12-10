@@ -27,13 +27,19 @@
     $T_i$ & Fitted mean air temperature on day $i$ ($^\circ$F) \\ \hline
     $T_{\min}$ & Lowest daily mean temperature at which bees fly ($^\circ$F) \\ \hline
     $S_{f,i}$ & Probability that a forager survives day $i$ \\ \hline
-    $h_w(k,T)$ & Probability that a worker of age $k$ becomes a forager on a day with mean temperature $T$ ($^\circ$F) \\ \hline
-    $\beta_0,\ \beta_1,\ \beta_2$ & Coefficients of $h_w$ \\ \hline
+    $x_i$ & Share of adult bees (workers and foragers) that are foragers, at the start of day $i$ \\ \hline
+    $\bar x$ & Forager share of a healthy colony \\ \hline
+    $h_w(k,T,x)$ & Probability that a worker of age $k$ becomes a forager on a day with mean temperature $T$ ($^\circ$F) and forager share $x$ \\ \hline
+    $\beta_0,\ \beta_1,\ \beta_2,\ \beta_3$ & Coefficients of $h_w$ \\ \hline
     $d$ & One bee-day in the data of Colin et al.: one tagged worker on one day before or on her first day of foraging \\ \hline
     $k_d,\ T_d$ & Age of the bee and mean temperature ($^\circ$F) on bee-day $d$ \\ \hline
     $y_d$ & 1 if bee-day $d$ is the bee's first day of foraging, otherwise 0 \\ \hline
     $z_d$ & $\beta_0+\beta_1k_d+\beta_2T_d$ \\ \hline
     $\ell$ & Log-likelihood of the data \\ \hline
+    $c$ & One colony in Fig.~2 of Huang and Robinson \\ \hline
+    $x_c$ & Share of old bees in colony $c$ \\ \hline
+    $y_c$ & Share of the young cohort of colony $c$ that started foraging during the trial \\ \hline
+    $\alpha$ & Intercept of the fit of $\ln y_c$ on $x_c$ \\ \hline
 \end{longtable}
 
 \begin{table}[H]
@@ -45,6 +51,8 @@
     $t_e,\ t_l,\ t_p$ & 3 d, 5 d, 12 d & \cite[Table~2]{torres2015} \\ \hline
     $S_e,\ S_l,\ S_p,\ S_w$ & 0.97, 0.99, 0.999, 0.985 & \cite[Table~3]{torres2015} \\ \hline
     $\beta_0,\ \beta_1,\ \beta_2$ & $-7.379$, 0.0764, 0.0572 & fitted to \cite{colin2022, colin2022data} \\ \hline
+    $\beta_3$ & $-7.07$ & fitted to \cite[Fig.~2]{huang1996}; \cite{huang1992, leoncini2004} \\ \hline
+    $\bar x$ & $1/(1+2.3)\approx0.303$ & \cite[Eq.~11]{torres2015} \\ \hline
     $S_f$ & $1-1/7.4\approx0.865$ & \cite{rueppell2009} \\ \hline
     $t_{f,i}$ & 42 d warm, 179 d cold & \cite{rueppell2009, torres2015} \\ \hline
     $T_{\min}$ & $50\,^\circ$F & \cite{vincze2024, becsi2021} \\ \hline
