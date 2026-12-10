@@ -73,9 +73,17 @@ def test_delta_adds_drones_without_changing_worker_eggs(monkeypatch):
     # delta = 0.25 drone eggs per worker egg, S_d = 1, t_d = 54:
     # P_d = 0.25 * 1500 * 54 = 20,250, and the worker egg bucket is unchanged.
     P_e_before = P_e(101)
-    monkeypatch.setattr(drones, "delta", lambda i: 0.25)
-    assert drones.P_d(100) == pytest.approx(20_250)
+    monkeypatch.setattr(drones, "delta", lambda days: np.full(days, 0.25))
+    assert drones.P_d(100)[99] == pytest.approx(20_250)
     assert P_e(101) == pytest.approx(P_e_before)
+
+
+def test_day_length_matches_almanac_at_ames():
+    # Sunrise to sunset at 42.02 N (Ames, Iowa): about 15 h 13 min on June 21
+    # (day 171) and 9 h 9 min on December 21 (day 354).
+    D = drones.D(np.array([171, 354]))
+    assert D[0] == pytest.approx(15.22, abs=0.05)
+    assert D[1] == pytest.approx(9.15, abs=0.05)
 
 
 def test_fourier_coefficients_match_their_sums():

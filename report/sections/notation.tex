@@ -12,7 +12,9 @@
     $e_{k,i},\ l_{k,i},\ p_{k,i},\ w_{k,i},\ f_{k,i},\ d_{k,i}$ & Number of eggs, larvae, pupae, workers, foragers, drones in age class $k$ on day $i$ \\ \hline
     $P_{e,i},\ P_{l,i},\ P_{p,i},\ P_{w,i},\ P_{f,i},\ P_{d,i}$ & Total number of eggs, larvae, pupae, workers, foragers, drones on day $i$ \\ \hline\hline
     $E_i$ & Number of worker (fertilized) eggs the queen lays on day $i$ \\ \hline
-    $\delta_i$ & Ratio of unfertilized to fertilized eggs laid on day $i$ \\ \hline\hline
+    $\delta_i$ & Ratio of unfertilized to fertilized eggs laid on day $i$ \\ \hline
+    $Z_i$ & Share of all eggs laid on day $i$ that are unfertilized \\ \hline
+    $D_i$;\ $u_i$ & Hours from sunrise to sunset on day $i$; sine of the sun's declination on day $i$ \\ \hline\hline
     $t_e,\ t_l,\ t_p,\ t_d$ & Number of days spent as an egg, larva, pupa, drone \\ \hline
     $S_e,\ S_l,\ S_p,\ S_w,\ S_f,\ S_d$;\ $S_{f,i}$ & Probability that an egg, larva, pupa, worker, forager, drone survives one day; that a forager survives day $i$ \\ \hline\hline
     $h_w(k,T,r)$ & Probability that a worker of age $k$ becomes a forager on a day with mean temperature $T$ ($^\circ$F) and forager share $r$ \\ \hline
@@ -41,6 +43,9 @@
     $S_e,\ S_l,\ S_p,\ S_w$ & 0.97, 0.99, 0.999, 0.985 & \cite[Table~3]{torres2015} \\ \hline
     $S_f$ & $1-1/7.4\approx0.865$ & \cite{rueppell2009} \\ \hline
     $S_d$ & 1 & our simplification \\ \hline\hline
+    $u_i,\ D_i$ & constants in the equations & \cite{forsythe1995} \\ \hline
+    latitude in $D_i$ & $42.0208^\circ$ (Ames 8 WSW) & \cite{noaa2021normals} \\ \hline
+    $Z_i$ & 0.284, 0.797, 0.0006 & \cite{degrandi1989} \\ \hline\hline
     $T_{\min}$ & $50\,^\circ$F & \cite{vincze2024, becsi2021} \\ \hline\hline
     $\beta_0,\ \beta_1,\ \beta_2$ & $-7.379$, 0.0764, 0.0572 & fitted to \cite{colin2022, colin2022data} \\ \hline
     $\beta_3$ & $-7.07$ & fitted to \cite[Fig.~2]{huang1996} \\ \hline

@@ -78,9 +78,13 @@
 
 \section{Drones}
 \begin{align}
+	u_i & =0.39795\cos\Bigl(0.2163108+2\arctan\bigl(0.9671396\tan\bigl(0.0086\,((i\bmod365)-185)\bigr)\bigr)\Bigr) \\
+	D_i & =24-\frac{24}{\pi}\arccos\frac{\sin0.8333^\circ+u_i\sin42.0208^\circ}{\cos42.0208^\circ\sqrt{1-u_i^2}} \\
+	Z_i & =0.284\log_{10}\max(1,\ 0.1\,D_i)\cdot0.797\log_{10}\max(1,\ 0.0006\,P_{f,i-1}) \\
+	\delta_i & =\frac{Z_i}{1-Z_i} \\
 	d_{k,i} & =S_d\,d_{k-1,i-1}=\cdots=S_d^{k}\,d_{0,i-k}=\delta_{i-k}E_{i-k}\,S_d^{k},
 	\qquad d_{0,i}=\delta_iE_i,\quad 0\le k\le t_d-1 \\
 	P_{d,i} & =\sum_{k=0}^{t_d-1}\delta_{i-k}E_{i-k}\,S_d^{k}
 	=\delta_iE_i+\delta_{i-1}E_{i-1}\,S_d+\cdots+\delta_{i-t_d+1}E_{i-t_d+1}\,S_d^{t_d-1}
 \end{align}
-\modelcode{drones}{3}{14}
+\modelcode{drones}{7}{39}

@@ -1,14 +1,39 @@
-from beemodel.brood import E
+import numpy as np
+from numpy.typing import NDArray
+
+from beemodel.adults import P_w_P_f
+from beemodel.brood import e_0
 
 # Drones
 
 S_d = 1.0
 t_d = 54
+lat = np.radians(42.0208)
 
 
-def delta(i: int) -> float:
-    return 0.0
+def D(i: NDArray[np.int_]) -> NDArray[np.float64]:
+    u = 0.39795 * np.cos(0.2163108 + 2 * np.arctan(0.9671396 * np.tan(0.0086 * (i % 365 - 185))))
+    D_i: NDArray[np.float64] = 24 - 24 / np.pi * np.arccos(
+        (np.sin(np.radians(0.8333)) + u * np.sin(lat)) / (np.cos(lat) * np.sqrt(1 - u**2))
+    )
+    return D_i
 
 
-def P_d(i: int) -> float:
-    return sum(delta(i - k) * E(i - k) * S_d**k for k in range(t_d))
+def Z(days: int) -> NDArray[np.float64]:
+    P_f = np.r_[0.0, P_w_P_f(days)[1][:-1]]
+    Z_i: NDArray[np.float64] = (
+        0.284
+        * np.log10(np.maximum(1, 0.1 * D(np.arange(days))))
+        * 0.797
+        * np.log10(np.maximum(1, 0.0006 * P_f))
+    )
+    return Z_i
+
+
+def delta(days: int) -> NDArray[np.float64]:
+    Z_i = Z(days)
+    return Z_i / (1 - Z_i)
+
+
+def P_d(days: int) -> NDArray[np.float64]:
+    return np.convolve(delta(days) * e_0(days), S_d ** np.arange(t_d))[:days]
