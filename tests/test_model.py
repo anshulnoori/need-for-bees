@@ -35,14 +35,18 @@ def test_first_workers_emerge_on_day_20():
 
 
 def test_fit_solves_the_logistic_score_equations():
-    # At the maximum of ell, sum(y - h) x = 0 for x = 1, k, T, q, where h uses z_d.
+    # At the maximum of ell, sum(y - h) = sum((y - h) k) = sum((y - h) T) = 0.
     # 509 + 70 + 1,621 = 2,200 of the 10,814 + 2,342 + 56,661 = 69,817 bee-days
     # (Colin, Warren, Prado) are foraging starts.
-    f = fitting
-    h = 1 / (1 + np.exp(-(f.beta_0 + f.beta_1 * f.k_d + f.beta_2 * f.T_d + f.beta_4 * f.q_d)))
-    assert f.y_d.sum() == 2_200 and len(f.y_d) == 69_817 and f.q_d.sum() == 56_661
-    for x in (np.ones_like(h), f.k_d, f.T_d, f.q_d):
-        assert abs(np.sum((f.y_d - h) * x)) < 0.01 * np.sum(f.y_d * x)
+    h = np.array(
+        [
+            fitting.h_w(int(k), T, fitting.r_bar)
+            for k, T in zip(fitting.k_d, fitting.T_d, strict=True)
+        ]
+    )
+    assert fitting.y_d.sum() == 2_200 and len(fitting.y_d) == 69_817
+    for x in (np.ones_like(h), fitting.k_d, fitting.T_d):
+        assert abs(np.sum((fitting.y_d - h) * x)) < 0.01 * np.sum(fitting.y_d * x)
 
 
 def test_each_worker_age_class_splits_into_stayers_and_new_foragers(monkeypatch):
