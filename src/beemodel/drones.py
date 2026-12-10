@@ -12,9 +12,12 @@ lat = np.radians(42.0208)
 
 
 def D(i: NDArray[np.int_]) -> NDArray[np.float64]:
-    u = 0.39795 * np.cos(0.2163108 + 2 * np.arctan(0.9671396 * np.tan(0.0086 * (i % 365 - 185))))
+    delta_i = np.arcsin(
+        0.39795 * np.cos(0.2163108 + 2 * np.arctan(0.9671396 * np.tan(0.0086 * (i % 365 - 185))))
+    )
     D_i: NDArray[np.float64] = 24 - 24 / np.pi * np.arccos(
-        (np.sin(np.radians(0.8333)) + u * np.sin(lat)) / (np.cos(lat) * np.sqrt(1 - u**2))
+        (np.sin(np.radians(0.8333)) + np.sin(lat) * np.sin(delta_i))
+        / (np.cos(lat) * np.cos(delta_i))
     )
     return D_i
 
@@ -30,10 +33,10 @@ def Z(days: int) -> NDArray[np.float64]:
     return Z_i
 
 
-def delta(days: int) -> NDArray[np.float64]:
+def d_0(days: int) -> NDArray[np.float64]:
     Z_i = Z(days)
-    return Z_i / (1 - Z_i)
+    return Z_i / (1 - Z_i) * e_0(days)
 
 
 def P_d(days: int) -> NDArray[np.float64]:
-    return np.convolve(delta(days) * e_0(days), S_d ** np.arange(t_d))[:days]
+    return np.convolve(d_0(days), S_d ** np.arange(t_d))[:days]

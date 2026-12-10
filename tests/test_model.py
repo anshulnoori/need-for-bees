@@ -69,11 +69,11 @@ def test_full_forager_bucket_is_a_geometric_sum(monkeypatch):
     assert sum(f) == pytest.approx(1000 * (1 - S_f**200) / (1 - S_f))
 
 
-def test_delta_adds_drones_without_changing_worker_eggs(monkeypatch):
-    # delta = 0.25 drone eggs per worker egg, S_d = 1, t_d = 54:
+def test_drone_eggs_add_drones_without_changing_worker_eggs(monkeypatch):
+    # d_0 = 0.25 * 1500 drone eggs a day, S_d = 1, t_d = 54:
     # P_d = 0.25 * 1500 * 54 = 20,250, and the worker egg bucket is unchanged.
     P_e_before = P_e(101)
-    monkeypatch.setattr(drones, "delta", lambda days: np.full(days, 0.25))
+    monkeypatch.setattr(drones, "d_0", lambda days: np.full(days, 0.25 * 1500))
     assert drones.P_d(100)[99] == pytest.approx(20_250)
     assert P_e(101) == pytest.approx(P_e_before)
 
