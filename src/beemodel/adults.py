@@ -16,11 +16,12 @@ def w_i(w: list[float], w_0: float, i: int, r_i: float) -> tuple[list[float], fl
 # Foragers
 
 S_f = 1 - 1 / 7.4
+S_h = 0.40 ** (1 / 100)
 T_min = 50.0
 
 
 def S_f_i(i: int) -> float:
-    return S_f if T(i) >= T_min else S_w
+    return S_f if T(i) >= T_min else S_h
 
 
 def f_i(f: list[float], f_0: float, i: int) -> list[float]:
