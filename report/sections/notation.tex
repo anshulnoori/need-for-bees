@@ -17,10 +17,11 @@
     $t_e,\ t_l,\ t_p,\ t_d$ & Number of days spent as an egg, larva, pupa, drone \\ \hline
     $S_e,\ S_l,\ S_p,\ S_w,\ S_f,\ S_d$;\ $S_{f,i}$ & Probability that an egg, larva, pupa, worker, forager, drone survives one day; that a forager survives day $i$ \\ \hline\hline
     $h_w(k,T,r)$ & Probability that a worker of age $k$ becomes a forager on a day with mean temperature $T$ ($^\circ$F) and forager share $r$ \\ \hline
-    $\beta_0,\ \beta_1,\ \beta_2,\ \beta_3$ & Coefficients of $h_w$ \\ \hline
+    $\beta_0,\ \beta_1,\ \beta_2,\ \beta_3$;\ $\beta_4$ & Coefficients of $h_w$; shift for Prado et al.'s colonies \\ \hline
     $r_i$;\ $\bar r$ & Share of adult bees that are foragers on day $i$; in a healthy colony \\ \hline
     $d$;\ $k_d,\ T_d,\ y_d$ & One bee-day of Colin et al., Warren et al., or Prado et al.; the bee's age, the mean temperature ($^\circ$F), and 1 if it is her first day of foraging, else 0 \\ \hline
-    $z_d$ & $\beta_0+\beta_1k_d+\beta_2T_d$ \\ \hline
+    $q_d$ & 1 if bee-day $d$ is from Prado et al., else 0 \\ \hline
+    $z_d$ & $\beta_0+\beta_1k_d+\beta_2T_d+\beta_4q_d$ \\ \hline
     $\ell$ & Log-likelihood of the bee-day data \\ \hline
     $c$;\ $r_c,\ y_c$ & One colony of Huang and Robinson; its share of old bees, and the share of its young bees that started foraging \\ \hline
     $\alpha$ & Intercept of the fit of $\ln y_c$ on $r_c$ \\ \hline\hline
@@ -46,7 +47,7 @@
     latitude in $D_i$ & $38.5350^\circ$ (Davis 2 WSW Exp Farm) & \cite{noaa2021normals} \\ \hline
     $Z_i$ & 0.284, 0.797, 0.0006 & \cite{degrandi1989} \\ \hline\hline
     $T_{\min}$ & $50\,^\circ$F & \cite{vincze2024, becsi2021} \\ \hline\hline
-    $\beta_0,\ \beta_1,\ \beta_2$ & $-5.878$, 0.0875, 0.0169 & fitted to \cite{colin2022data, warren2024data, prado2020data} \\ \hline
+    $\beta_0,\ \beta_1,\ \beta_2$;\ $\beta_4$ & $-6.324$, 0.0885, 0.0297;\ $-0.531$ & fitted to \cite{colin2022data, warren2024data, prado2020data} \\ \hline
     $\beta_3$ & $-7.07$ & fitted to \cite[Fig.~2]{huang1996} \\ \hline
     $\bar r$ & $1/(1+2.3)\approx0.303$ & \cite[Eq.~11]{torres2015} \\ \hline
   \end{tabular}
