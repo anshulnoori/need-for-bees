@@ -23,4 +23,7 @@ def _missing(error: NotImplementedError) -> str:
 
 
 def main() -> None:
-    print("No colony model yet: we are rebuilding it one section at a time.")
+    from beemodel.plotting import plot_h_w, plot_huang, plot_T, save
+
+    for name, plot in (("fit-h_w", plot_h_w), ("fit-huang", plot_huang), ("fit-T", plot_T)):
+        print(f"Wrote {save(plot(), name)}")
