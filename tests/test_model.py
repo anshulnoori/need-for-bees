@@ -103,5 +103,5 @@ def test_temperature_repeats_yearly_and_matches_davis():
 
 def test_foragers_get_hive_survival_on_cold_days():
     # Davis normals: 46.7 F on Jan 15 (day 14), 75.5 F on Jul 16 (day 196).
-    assert adults.S_f_i(14) == pytest.approx(0.40 ** (1 / 100))
+    assert adults.S_f_i(14) == adults.S_w
     assert adults.S_f_i(196) == adults.S_f

@@ -73,11 +73,11 @@
 
 \section{Foragers}
 \begin{align}
-	S_{f,i} & =\begin{cases}S_f & T_i\ge T_{\min}\\ S_h & T_i<T_{\min}\end{cases} \\
+	S_{f,i} & =\begin{cases}S_f & T_i\ge T_{\min}\\ S_w & T_i<T_{\min}\end{cases} \\
 	f_{k,i} & =S_{f,i}\,f_{k-1,i-1}=S_{f,i}S_{f,i-1}\,f_{k-2,i-2}=\cdots=\boxed{f_{0,i-k}\prod_{m=0}^{k-1}S_{f,i-m}} \\
 	P_{f,i} & =\sum_{k\ge0}f_{k,i}
 \end{align}
-\modelcode{adults}{16}{46}
+\modelcode{adults}{16}{45}
 
 \section{Drones}
 \begin{align}
