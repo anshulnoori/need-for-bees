@@ -8,7 +8,17 @@ t_e = 3
 
 
 def E(i: int) -> float:
-    return 1500.0 if i >= 0 else 0.0
+    # Placeholder until the egg-laying model is done: BEEPOP's temperature and
+    # day-length factors (DeGrandi-Hoffman et al. 1989), no forager factor or queen aging.
+    from beemodel.drones import D
+    from beemodel.temperature import T
+
+    if i < 0:
+        return 0.0
+    D_i = float(D(np.array([i]))[0])
+    m_T = np.clip(-0.000185185 * T(i) ** 2 + 0.0396296 * T(i) - 1.057519, 0, 1)
+    m_D = 0.0 if D_i <= 9.5 else np.clip(7.889 * np.log10(0.1 * (D_i + 0.3)), 0, 1)
+    return float(2000 * m_T * m_D)
 
 
 def e_0(days: int) -> NDArray[np.float64]:

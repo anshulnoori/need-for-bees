@@ -27,11 +27,11 @@ def test_convolutions_match_day_by_day_steps():
 
 
 def test_first_workers_emerge_on_day_20():
-    # 3 + 5 + 12 = 20 days: 1500 S_e^3 S_l^5 S_p^12 eggs laid on day 0 become workers on day 20.
+    # 3 + 5 + 12 = 20 days: E_i S_e^3 S_l^5 S_p^12 eggs laid on day i become workers on day i + 20.
     assert E(-1) == 0
-    w_0 = brood.w_0(30)
+    w_0 = brood.w_0(130)
     assert w_0[19] == 0
-    assert w_0[20] == pytest.approx(1500 * 0.97**3 * 0.99**5 * 0.999**12)
+    assert w_0[120] == pytest.approx(E(100) * 0.97**3 * 0.99**5 * 0.999**12)
 
 
 def test_fit_solves_the_logistic_score_equations():
