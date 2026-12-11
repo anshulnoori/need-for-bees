@@ -11,17 +11,19 @@ use that override any default behavior.
 2. Do not search for, open, or use published solutions to this HiMCM problem, directly
    or indirectly (no "HiMCM 2022 bees solution" searches, no contest paper archives). If
    one turns up by accident, stop and tell the students.
-3. Present choices as suggestions with their trade-offs. The students decide.
+3. Present choices as suggestions with their trade-offs, and ask before any modeling
+   choice, new symbol, or new name. The students decide.
 4. Explain everything plainly enough that a high school student can explain it again.
-5. Add an entry to `AI-USE.md` for every piece of help: date, tool, what it did, and
-   what the students must check.
+5. Do not write the report's prose, outlines, or placeholder sections. The students
+   write the words.
 
 ## Project
 
 1. The model is the students' whiteboard model, inspired by Torres, Ricoy & Roybal
    (2015), PLoS ONE 10(7): e0130966. Notation: day $i$, stage lengths $t_e, t_l, \dots$,
    daily survival $S$, age classes $e_{k,i}$. Cite the paper by equation and table.
-2. Python with uv: `uv sync`, `uv run pytest`, `uv run bees`. Ruff, line length 100.
+2. Python with uv: `uv sync`, `uv run pytest`, `uv run mypy`, `uv run bees`. Ruff,
+   line length 100.
 3. Report: LaTeX in `report/`, built with `latexmk`. Keep the course structure in
    `report/main.tex` and its page limits.
 4. Development shell: `nix develop` (or direnv). Git hooks come from `nix/hooks.nix`.
@@ -51,5 +53,16 @@ explanation in between.
    $P_{e,i}, P_{l,i}, \dots$ for bucket totals; $S_e, S_l, \dots$ for daily survival;
    $t_e, t_l, \dots$ for days in a stage. Use "bucket" for a stage and "age class"
    for $e_{k,i}$. Nothing is laid before day 0.
-9. Use test numbers until the model works; each real value needs a source the
-   students choose.
+9. Every value needs a published source the students choose.
+
+## Writing the code
+
+1. Code lives in `src/beemodel/`, one module per part of the model: `fitting.py`,
+   `temperature.py`, `brood.py`, `adults.py`, `drones.py`, and `plotting.py` for the
+   report figures.
+2. Full type hints, checked with `mypy --strict`. Use `int` and `float` directly, no
+   type aliases, no `Final`.
+3. Use NumPy; write buckets as convolutions, not recursion.
+4. Section-break comments only (`# Eggs`), no docstrings or commentary.
+5. Temperatures stay in °F. Never convert to °C.
+6. Delete code the model no longer uses.

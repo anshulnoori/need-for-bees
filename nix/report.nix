@@ -4,16 +4,10 @@
       ps.biblatex
       ps.biber
       ps.latexmk
-      ps.pdfpages
-      ps.tcolorbox
-      ps.tikzfill
-      ps.pdfcol
-      ps.siunitx
       ps.zref
       ps.enumitem
-      ps.cleveref
     ]);
-    # The appendix lists code from src/, so the build sees both directories.
+    # The bucket sections list code from src/, so the build sees both directories.
     src = lib.fileset.toSource {
       root = ../.;
       fileset = lib.fileset.unions [../report ../src];

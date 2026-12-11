@@ -6,7 +6,7 @@ from beemodel.brood import E, P_e, P_l, P_p
 
 
 def step_buckets(days):
-    """Age every class one day at a time, no convolution."""
+    # Age every class one day at a time, no convolution.
     buckets = [(brood.S_e, brood.t_e), (brood.S_l, brood.t_l), (brood.S_p, brood.t_p)]
     ages = [[0.0] * t for _, t in buckets]
     totals = []

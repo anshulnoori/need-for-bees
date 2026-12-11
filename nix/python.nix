@@ -6,6 +6,7 @@
       root = ../.;
       fileset = lib.fileset.unions [
         ../pyproject.toml
+        ../data
         ../src
         ../tests
       ];

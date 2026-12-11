@@ -19,3 +19,6 @@ result-*
 # OS and agent tooling
 .DS_Store
 .amp/
+
+# Our own AI use log, not part of the submission
+AI-USE.md

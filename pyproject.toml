@@ -14,7 +14,7 @@ dependencies = [
 bees = "beemodel.cli:main"
 
 [build-system]
-requires = ["uv_build>=0.8,<0.13"]
+requires = ["uv_build>=0.8,<0.14"]
 build-backend = "uv_build"
 
 [dependency-groups]
@@ -34,17 +34,7 @@ select = ["E", "F", "W", "I", "B", "UP", "NPY"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = [
-    "calibration: compares the model with measured colony sizes; run with `pytest -m calibration`",
-]
-addopts = "-m 'not calibration'"
 
 [tool.mypy]
 strict = true
-files = [
-    "src/beemodel/fitting.py",
-    "src/beemodel/temperature.py",
-    "src/beemodel/brood.py",
-    "src/beemodel/adults.py",
-    "src/beemodel/drones.py",
-]
+files = ["src"]

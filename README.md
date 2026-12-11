@@ -8,16 +8,25 @@ Our solution to [2022 HiMCM Problem A: The Need for Bees](https://www.contest.co
 4. a one-page infographic.
 
 Our colony model is the one from our whiteboard: buckets of eggs, larvae, pupae,
-workers, and foragers, stepped one day at a time. It is inspired by Torres, Ricoy &
-Roybal (2015), "[Modeling Honey Bee Populations](https://doi.org/10.1371/journal.pone.0130966)",
-_PLoS ONE_ 10(7): e0130966, and takes its default values from that paper.
-
+workers, foragers, and drones, stepped one day at a time. It is inspired by Torres,
+Ricoy & Roybal (2015), "[Modeling Honey Bee Populations](https://doi.org/10.1371/journal.pone.0130966)",
+_PLoS ONE_ 10(7): e0130966.
 
 ## Status
 
-We are rebuilding the colony model from scratch, one section at a time: math first,
-then code in `src/beemodel/`: `fitting.py`, `temperature.py`, `brood.py`, `adults.py`, `drones.py`. Earlier versions are in the Git history.
-`season.py`, `parameters.py`, and the stubs for the full Torres model are still here.
+We are building the model one section at a time: math first, then code.
+
+| Part | Module | State |
+| --- | --- | --- |
+| Temperature $T_i$ (Fourier fit to NOAA normals, Davis, CA) | `temperature.py` | done |
+| Worker-to-forager curve $h_w$ (RFID data and Huang & Robinson 1996) | `fitting.py` | done |
+| Eggs, larvae, pupae | `brood.py` | done; egg-laying rate $E_i$ is a placeholder |
+| Workers and foragers | `adults.py` | done |
+| Drones | `drones.py` | done |
+| Report figures | `plotting.py` | fitted curves |
+
+Still to do: the egg-laying rate, the sensitivity analysis, the hive estimate, the
+infographic, and testing the model against measured colonies.
 
 ## Setup
 
@@ -25,30 +34,41 @@ With Nix (flakes enabled) and [direnv](https://direnv.net):
 
 ```sh
 direnv allow        # or: nix develop
-uv sync             # install NumPy, SciPy, Matplotlib, pytest, ruff from uv.lock
+uv sync             # install NumPy, SciPy, Matplotlib, pytest, ruff, mypy from uv.lock
 ```
 
-The dev shell provides Python 3.14, uv, TeX Live, and the Git hooks. Without Nix,
+The dev shell provides Python 3.14, uv, R, TeX Live, and the Git hooks. Without Nix,
 install [uv](https://docs.astral.sh/uv/) and a TeX distribution with `latexmk` and
 `biber`, then run `uv sync`.
 
 ## Commands
 
 ```sh
-uv run pytest                   # tests; stubs show as "skipped"
-uv run pytest -m calibration    # compare the model with measured colony sizes
-uv run bees                     # run the model, write report/figures/*.pdf
-cd report && latexmk            # build report/build/main.pdf and infographic.pdf
-nix build .#report              # same, from a clean checkout, into result/
-nix flake check                 # formatting, hooks, tests, as the pre-push hook does
-nix fmt                         # format everything
+uv run pytest           # tests
+uv run mypy             # type check
+uv run bees             # write report/figures/*.pdf
+cd report && latexmk    # build report/build/main.pdf
+nix build .#report      # same, from a clean checkout, into result/
+nix flake check         # formatting, hooks, tests, as the pre-push hook does
+nix fmt                 # format everything
 ```
+
+## Data
+
+`data/` holds the tables the model reads: NOAA 1991–2020 daily normals for Davis
+2 WSW Experimental Farm, the points of Huang & Robinson (1996) Fig. 2, and one row
+per bee per day (`*_bee_days.csv`) for the RFID studies of Colin et al. (2022),
+Warren et al. (2024), and Prado et al. (2020), with ERA5 temperatures at each site.
+
+The `*_bee_days.py` scripts rebuild those tables from the raw Dryad downloads, which
+are not in the repository. `rfid.py` turns antenna reads into daily flights with
+Prado et al.'s trip filter, and `aof.R` finds each bee's first foraging day with
+Prado et al.'s `aof` R package, which the dev shell provides.
 
 ## Report
 
 [`report/main.tex`](report/main.tex) follows the course structure: cover page, AI
-Use Statement (under 1 page), Executive Summary (at most 1 page), table of contents,
-main report (about 8–20 pages), infographic, references, appendices. Red
+Use Statement (under 1 page), main report (about 8–20 pages), and references. Red
 `[placeholders]` mark text to write. The build warns with `Page limit` when a part
 is outside its limits; HiMCM also caps the whole PDF at 25 pages, which is checked
 too.
@@ -57,12 +77,12 @@ too.
 
 1. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org),
    checked by commitizen: `feat(model): add seasonal egg laying`.
-2. Branches are `main` or `<type>/<kebab-description>`, such as `feat/steady-state`,
+2. Branches are `main` or `<type>/<kebab-description>`, such as `feat/egg-laying`,
    checked before each push.
 3. Before each commit: treefmt (ruff, alejandra, prettier, shfmt), statix, deadnix,
    gitleaks, shellcheck. Before each push: `nix flake check`.
 
 ## AI use
 
-AI use is allowed but must be cited. Log every use in [`AI-USE.md`](AI-USE.md) as
-it happens; the report's AI Use Statement summarizes it.
+AI use is allowed but must be cited. The report's AI Use Statement says which tools
+we used, what they did, and how we checked their work.
