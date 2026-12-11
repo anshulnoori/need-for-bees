@@ -14,7 +14,7 @@ with open(data / "USC00042294.csv") as file:
 
 # Fourier fit
 
-H = 1
+H = 3
 X: NDArray[np.complex128] = np.fft.rfft(T_tilde)
 a: NDArray[np.float64] = 2 * X.real / 365
 b: NDArray[np.float64] = -2 * X.imag / 365
