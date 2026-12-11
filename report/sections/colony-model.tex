@@ -10,7 +10,7 @@
     Foraging vs.\ share of old bees & 12 colonies & $r_c,\ y_c$ & \cite[Fig.~2]{huang1996} \\ \hline
     First day of foraging from daily flights & aof R package & $y_d$ & \cite{requier2020} \\ \hline
     Temperature at each study site & ERA5 daily means & $T_d$ & \cite{hersbach2020} \\ \hline
-    Davis 2 WSW Exp Farm temperature & 1991--2020 daily normals & $F_i$ & \cite{noaa2021normals} \\ \hline
+    Davis 2 WSW Exp Farm temperature & 1991--2020 daily normals & $\tilde T_i$ & \cite{noaa2021normals} \\ \hline
   \end{tabular}
   \caption{Data we fit.}
   \label{tab:data}
@@ -30,10 +30,10 @@
 
 \subsection{$T_i$}
 \begin{align}
-	X_n & =\sum_{i=0}^{364}F_i\,e^{-2\pi j n i/365}
-	=\sum_{i=0}^{364}F_i\cos\frac{2\pi n i}{365}-j\sum_{i=0}^{364}F_i\sin\frac{2\pi n i}{365} \\
-	a_n & =\frac{2\operatorname{Re}X_n}{365}=\frac{2}{365}\sum_{i=0}^{364}F_i\cos\frac{2\pi n i}{365},\qquad
-	b_n=-\frac{2\operatorname{Im}X_n}{365}=\frac{2}{365}\sum_{i=0}^{364}F_i\sin\frac{2\pi n i}{365} \\
+	X_n & =\sum_{i=0}^{364}\tilde T_i\,e^{-2\pi j n i/365}
+	=\sum_{i=0}^{364}\tilde T_i\cos\frac{2\pi n i}{365}-j\sum_{i=0}^{364}\tilde T_i\sin\frac{2\pi n i}{365} \\
+	a_n & =\frac{2\operatorname{Re}X_n}{365}=\frac{2}{365}\sum_{i=0}^{364}\tilde T_i\cos\frac{2\pi n i}{365},\qquad
+	b_n=-\frac{2\operatorname{Im}X_n}{365}=\frac{2}{365}\sum_{i=0}^{364}\tilde T_i\sin\frac{2\pi n i}{365} \\
 	T_i & =\frac{a_0}{2}+\sum_{n=1}^{H}\left(a_n\cos\frac{2\pi n i}{365}+b_n\sin\frac{2\pi n i}{365}\right)
 \end{align}
 \modelcode{temperature}{8}{30}

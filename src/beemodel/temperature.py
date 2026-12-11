@@ -8,14 +8,14 @@ from beemodel.fitting import data
 # NOAA 1991-2020 daily normals, Davis 2 WSW Exp Farm
 
 with open(data / "USC00042294.csv") as file:
-    F: list[float] = [
+    T_tilde: list[float] = [
         float(r["DLY-TAVG-NORMAL"]) for r in csv.DictReader(file) if r["DATE"] != "02-29"
     ]
 
 # Fourier fit
 
 H = 1
-X: NDArray[np.complex128] = np.fft.rfft(F)
+X: NDArray[np.complex128] = np.fft.rfft(T_tilde)
 a: NDArray[np.float64] = 2 * X.real / 365
 b: NDArray[np.float64] = -2 * X.imag / 365
 

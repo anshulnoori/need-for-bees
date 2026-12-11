@@ -84,13 +84,13 @@ def test_day_length_matches_almanac_at_davis():
 
 
 def test_fourier_coefficients_match_their_sums():
-    # a_n = (2/365) sum F_i cos(2 pi n i / 365), b_n = (2/365) sum F_i sin(2 pi n i / 365);
+    # a_n = (2/365) sum T~_i cos(2 pi n i / 365), b_n = (2/365) sum T~_i sin(2 pi n i / 365);
     # a_0 / 2 is the mean.
-    F = np.array(temperature.F)
+    T_tilde = np.array(temperature.T_tilde)
     w = 2 * np.pi * np.arange(365) / 365
-    assert temperature.a[0] / 2 == pytest.approx(F.mean())
-    assert temperature.a[1] == pytest.approx(2 / 365 * (F * np.cos(w)).sum())
-    assert temperature.b[1] == pytest.approx(2 / 365 * (F * np.sin(w)).sum())
+    assert temperature.a[0] / 2 == pytest.approx(T_tilde.mean())
+    assert temperature.a[1] == pytest.approx(2 / 365 * (T_tilde * np.cos(w)).sum())
+    assert temperature.b[1] == pytest.approx(2 / 365 * (T_tilde * np.sin(w)).sum())
     assert temperature.b[0] == pytest.approx(0)
 
 
