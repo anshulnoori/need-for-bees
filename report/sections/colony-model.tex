@@ -6,7 +6,6 @@
     Data & Measured & Gives & Source \\ \hline
     First day of foraging & 11,992 days of 735 bees & $k_d,\ y_d$ & \cite{colin2022, colin2022data} \\ \hline
     First day of foraging & 2,365 days of 117 bees & $k_d,\ y_d$ & \cite{warren2024, warren2024data} \\ \hline
-    First day of foraging & 56,661 days of 3,374 bees & $k_d,\ y_d,\ q_d$ & \cite{prado2020, prado2020data} \\ \hline
     Foraging vs.\ share of old bees & 12 colonies & $r_c,\ y_c$ & \cite[Fig.~2]{huang1996} \\ \hline
     First day of foraging from daily flights & aof R package & $y_d$ & \cite{requier2020} \\ \hline
     Temperature at each study site & ERA5 daily means & $T_d$ & \cite{hersbach2020} \\ \hline
@@ -19,14 +18,14 @@
 \subsection{$h_w(k,T,r)$}
 \begin{align}
 	h_w(k,T,r) & =\frac{1}{1+e^{-(\beta_0+\beta_1k+\beta_2T+\beta_3(r-\bar r))}},\qquad \bar r=\frac{1}{1+2.3} \\
-	z_d & =\beta_0+\beta_1k_d+\beta_2T_d+\beta_4q_d \\
-	\ell & =\ln\prod_{d}\Bigl(\frac{1}{1+e^{-z_d}}\Bigr)^{y_d}\Bigl(1-\frac{1}{1+e^{-z_d}}\Bigr)^{1-y_d} \nonumber \\
-	& =\sum_{d}\Bigl[y_d\ln\frac{1}{1+e^{-z_d}}+(1-y_d)\ln\frac{e^{-z_d}}{1+e^{-z_d}}\Bigr] \nonumber \\
+	z_d & =\beta_0+\beta_1k_d+\beta_2T_d \\
+	\ell & =\ln\prod_{d}h_w(k_d,T_d,\bar r)^{y_d}\bigl(1-h_w(k_d,T_d,\bar r)\bigr)^{1-y_d} \nonumber \\
+	& =\sum_{d}\Bigl[y_d\ln h_w(k_d,T_d,\bar r)+(1-y_d)\ln\bigl(1-h_w(k_d,T_d,\bar r)\bigr)\Bigr] \nonumber \\
 	& =\sum_{d}\bigl[y_dz_d-\ln(1+e^{z_d})\bigr] \\
-	(\beta_0,\beta_1,\beta_2,\beta_4) & =\arg\max\ell=\arg\min(-\ell) \\
+	(\beta_0,\beta_1,\beta_2) & =\arg\max\ell=\arg\min(-\ell) \\
 	(\alpha,\beta_3) & =\arg\min\sum_{c}\bigl(\ln y_c-\alpha-\beta_3r_c\bigr)^2
 \end{align}
-\modelcode{fitting}{8}{38}
+\modelcode{fitting}{8}{37}
 
 \subsection{$T_i$}
 \begin{align}
