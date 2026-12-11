@@ -35,13 +35,24 @@ def test_first_workers_emerge_on_day_20():
 
 
 def test_fit_solves_the_logistic_score_equations():
-    # At the maximum of ell, sum(y - h) x = 0 for x = 1, k, T, q, where h uses z_d.
+    # At the maximum of ell, sum(y - h) x = 0 for x = 1, k, T, q, ln(k + 1), where h uses z_d.
     # 445 + 36 + 1,621 = 2,102 of the 11,992 + 2,365 + 56,661 = 71,018 bee-days
     # (Colin, Warren, Prado) are foraging starts.
     f = fitting
-    h = 1 / (1 + np.exp(-(f.beta_0 + f.beta_1 * f.k_d + f.beta_2 * f.T_d + f.beta_4 * f.q_d)))
+    h = 1 / (
+        1
+        + np.exp(
+            -(
+                f.beta_0
+                + f.beta_1 * f.k_d
+                + f.beta_2 * f.T_d
+                + f.beta_4 * f.q_d
+                + f.beta_5 * np.log(f.k_d + 1)
+            )
+        )
+    )
     assert f.y_d.sum() == 2_102 and len(f.y_d) == 71_018 and f.q_d.sum() == 56_661
-    for x in (np.ones_like(h), f.k_d, f.T_d, f.q_d):
+    for x in (np.ones_like(h), f.k_d, f.T_d, f.q_d, np.log(f.k_d + 1)):
         assert abs(np.sum((f.y_d - h) * x)) < 0.01 * np.sum(f.y_d * x)
 
 

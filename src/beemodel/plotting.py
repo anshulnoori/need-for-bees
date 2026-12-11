@@ -12,6 +12,7 @@ from beemodel.fitting import (
     beta_2,
     beta_3,
     beta_4,
+    beta_5,
     k_d,
     q_d,
     r_c,
@@ -55,7 +56,7 @@ def plot_h_w() -> Figure:
         n = np.array([np.sum(k == a) for a in ages])
         rate = np.array([y[k == a].mean() if m else np.nan for a, m in zip(ages, n, strict=True)])
         ax.scatter(ages[n >= 30], rate[n >= 30], s=12, color=color, label=f"{label}, data")
-        z = beta_0 + beta_1 * ages + beta_2 * T.mean() + beta_4 * q
+        z = beta_0 + beta_1 * ages + beta_5 * np.log(ages + 1) + beta_2 * T.mean() + beta_4 * q
         ax.plot(ages, 1 / (1 + np.exp(-z)), color=color, label=f"{label}, fit at {T.mean():.0f} °F")
     ax.set_xlabel("Age $k$ (days)")
     ax.set_ylabel("Share starting to forage that day")

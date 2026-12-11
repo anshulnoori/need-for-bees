@@ -18,12 +18,12 @@
 
 \subsection{$h_w(k,T,r)$}
 \begin{align}
-	h_w(k,T,r) & =\frac{1}{1+e^{-(\beta_0+\beta_1k+\beta_2T+\beta_3(r-\bar r))}},\qquad \bar r=\frac{1}{1+2.3} \\
-	z_d & =\beta_0+\beta_1k_d+\beta_2T_d+\beta_4q_d \\
+	h_w(k,T,r) & =\frac{1}{1+e^{-(\beta_0+\beta_1k+\beta_5\ln(k+1)+\beta_2T+\beta_3(r-\bar r))}},\qquad \bar r=\frac{1}{1+2.3} \\
+	z_d & =\beta_0+\beta_1k_d+\beta_5\ln(k_d+1)+\beta_2T_d+\beta_4q_d \\
 	\ell & =\ln\prod_{d}\Bigl(\frac{1}{1+e^{-z_d}}\Bigr)^{y_d}\Bigl(1-\frac{1}{1+e^{-z_d}}\Bigr)^{1-y_d} \nonumber \\
 	& =\sum_{d}\Bigl[y_d\ln\frac{1}{1+e^{-z_d}}+(1-y_d)\ln\frac{e^{-z_d}}{1+e^{-z_d}}\Bigr] \nonumber \\
 	& =\sum_{d}\bigl[y_dz_d-\ln(1+e^{z_d})\bigr] \\
-	(\beta_0,\beta_1,\beta_2,\beta_4) & =\arg\max\ell=\arg\min(-\ell) \\
+	(\beta_0,\beta_1,\beta_2,\beta_4,\beta_5) & =\arg\max\ell=\arg\min(-\ell) \\
 	(\alpha,\beta_3) & =\arg\min\sum_{c}\bigl(\ln y_c-\alpha-\beta_3r_c\bigr)^2
 \end{align}
 \modelcode{fitting}{8}{38}

@@ -16,7 +16,7 @@ q_d = np.r_[np.zeros(len(colin) + len(warren)), np.ones(len(prado))]
 
 
 def ell(beta: np.ndarray[tuple[int], np.dtype[np.float64]]) -> float:
-    z_d = beta[0] + beta[1] * k_d + beta[2] * T_d + beta[3] * q_d
+    z_d = beta[0] + beta[1] * k_d + beta[2] * T_d + beta[3] * q_d + beta[4] * np.log(k_d + 1)
     return float(np.sum(y_d * z_d - np.logaddexp(0, z_d)))
 
 
@@ -24,7 +24,7 @@ def neg_ell(beta: np.ndarray[tuple[int], np.dtype[np.float64]]) -> float:
     return -ell(beta)
 
 
-beta_0, beta_1, beta_2, beta_4 = minimize(neg_ell, np.zeros(4)).x
+beta_0, beta_1, beta_2, beta_4, beta_5 = minimize(neg_ell, np.zeros(5)).x
 
 # Huang and Robinson 1996
 
@@ -34,5 +34,5 @@ r_bar = 1 / (1 + 2.3)
 
 
 def h_w(k: int, T_i: float, r_i: float) -> float:
-    z = beta_0 + beta_1 * k + beta_2 * T_i + beta_3 * (r_i - r_bar)
+    z = beta_0 + beta_1 * k + beta_5 * np.log(k + 1) + beta_2 * T_i + beta_3 * (r_i - r_bar)
     return float(1 / (1 + np.exp(-z)))
