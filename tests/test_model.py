@@ -36,15 +36,15 @@ def test_first_workers_emerge_on_day_20():
 
 def test_fit_solves_the_logistic_score_equations():
     # At the maximum of ell, sum(y - h) = sum((y - h) k) = sum((y - h) T) = 0.
-    # 445 + 36 = 481 of the 11,992 + 2,365 = 14,357 bee-days (Colin, Warren)
-    # are first foraging days under Prado et al.'s rule.
+    # 445 + 36 + 1,621 = 2,102 of the 11,992 + 2,365 + 56,661 = 71,018 bee-days
+    # (Colin, Warren, Prado) are first foraging days under Prado et al.'s rule.
     h = np.array(
         [
             fitting.h_w(int(k), T, fitting.r_bar)
             for k, T in zip(fitting.k_d, fitting.T_d, strict=True)
         ]
     )
-    assert fitting.y_d.sum() == 481 and len(fitting.y_d) == 14_357
+    assert fitting.y_d.sum() == 2_102 and len(fitting.y_d) == 71_018
     for x in (np.ones_like(h), fitting.k_d, fitting.T_d):
         assert abs(np.sum((fitting.y_d - h) * x)) < 0.01 * np.sum(fitting.y_d * x)
 
