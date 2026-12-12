@@ -20,11 +20,11 @@ a: NDArray[np.float64] = 2 * X.real / 365
 b: NDArray[np.float64] = -2 * X.imag / 365
 
 
-def T(i: int) -> float:
+def T(n: int) -> float:
     return float(
         a[0] / 2
         + sum(
-            a[n] * np.cos(2 * np.pi * n * i / 365) + b[n] * np.sin(2 * np.pi * n * i / 365)
-            for n in range(1, H + 1)
+            a[m] * np.cos(2 * np.pi * m * n / 365) + b[m] * np.sin(2 * np.pi * m * n / 365)
+            for m in range(1, H + 1)
         )
     )

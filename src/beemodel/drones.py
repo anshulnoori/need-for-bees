@@ -11,31 +11,31 @@ t_d = 54
 lat = np.radians(38.5350)
 
 
-def D(i: NDArray[np.int_]) -> NDArray[np.float64]:
-    delta_i = np.arcsin(
-        0.39795 * np.cos(0.2163108 + 2 * np.arctan(0.9671396 * np.tan(0.0086 * (i % 365 - 185))))
+def D(n: NDArray[np.int_]) -> NDArray[np.float64]:
+    delta_n = np.arcsin(
+        0.39795 * np.cos(0.2163108 + 2 * np.arctan(0.9671396 * np.tan(0.0086 * (n % 365 - 185))))
     )
-    D_i: NDArray[np.float64] = 24 - 24 / np.pi * np.arccos(
-        (np.sin(np.radians(0.8333)) + np.sin(lat) * np.sin(delta_i))
-        / (np.cos(lat) * np.cos(delta_i))
+    D_n: NDArray[np.float64] = 24 - 24 / np.pi * np.arccos(
+        (np.sin(np.radians(0.8333)) + np.sin(lat) * np.sin(delta_n))
+        / (np.cos(lat) * np.cos(delta_n))
     )
-    return D_i
+    return D_n
 
 
 def Z(days: int) -> NDArray[np.float64]:
     N_f = np.r_[0.0, N_w_N_f(days)[1][:-1]]
-    Z_i: NDArray[np.float64] = (
+    Z_n: NDArray[np.float64] = (
         0.284
         * np.log10(np.maximum(1, 0.1 * D(np.arange(days))))
         * 0.797
         * np.log10(np.maximum(1, 0.0006 * N_f))
     )
-    return Z_i
+    return Z_n
 
 
 def d_0(days: int) -> NDArray[np.float64]:
-    Z_i = Z(days)
-    return Z_i / (1 - Z_i) * e_0(days)
+    Z_n = Z(days)
+    return Z_n / (1 - Z_n) * e_0(days)
 
 
 def N_d(days: int) -> NDArray[np.float64]:

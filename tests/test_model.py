@@ -10,8 +10,8 @@ def step_buckets(days):
     buckets = [(brood.S_e, brood.t_e), (brood.S_l, brood.t_l), (brood.S_p, brood.t_p)]
     ages = [[0.0] * t for _, t in buckets]
     totals = []
-    for i in range(days):
-        new = E(i)
+    for n in range(days):
+        new = E(n)
         for b, (S, _) in enumerate(buckets):
             old = ages[b]
             ages[b] = [new] + [S * x for x in old[:-1]]
@@ -27,7 +27,7 @@ def test_convolutions_match_day_by_day_steps():
 
 
 def test_first_workers_emerge_on_day_20():
-    # 3 + 5 + 12 = 20 days: E_i S_e^3 S_l^5 S_p^12 eggs laid on day i become workers on day i + 20.
+    # 3 + 5 + 12 = 20 days: E_n S_e^3 S_l^5 S_p^12 eggs laid on day n become workers on day n + 20.
     assert E(-1) == 0
     w_0 = brood.w_0(130)
     assert w_0[19] == 0
@@ -57,7 +57,7 @@ def test_h_w_is_zero_when_young_and_levels_off_at_the_temperature_line():
 
 def test_fewer_foragers_raise_h_w_by_e_to_the_beta_4_delta_r():
     # beta_4 = -7.07: dropping r by 0.1 below normal multiplies h_w by e^0.707, about 2.03.
-    # At Davis's warmest T_i with no foragers, h_w is still below 1.
+    # At Davis's warmest T_n with no foragers, h_w is still below 1.
     f = fitting
     assert f.beta_4 == pytest.approx(-7.07, abs=0.01)
     ratio = f.h_w(30, 70, f.r_bar - 0.1) / f.h_w(30, 70, f.r_bar)
@@ -69,7 +69,7 @@ def test_each_worker_age_class_splits_into_stayers_and_new_foragers(monkeypatch)
     # S_w = 0.985 and h_w = 1/4 at every age: 100 and 200 workers survive as 98.5 and 197,
     # a quarter of each becomes a forager, three quarters stay and age one day.
     monkeypatch.setattr(adults, "h_w", lambda k, T, r: 0.25)
-    w, f_0 = adults.w_i([100.0, 200.0], 1000.0, 50, 0.3)
+    w, f_0 = adults.w_n([100.0, 200.0], 1000.0, 50, 0.3)
     assert w == pytest.approx([1000.0, 0.75 * 98.5, 0.75 * 197])
     assert f_0 == pytest.approx(0.25 * (98.5 + 197))
 
@@ -80,8 +80,8 @@ def test_full_forager_bucket_is_a_geometric_sum(monkeypatch):
     # with S_f = 1 - 1/7.4 (Rueppell 2009 mean flight span).
     monkeypatch.setattr(adults, "T_min", -100)
     f: list[float] = []
-    for i in range(200):
-        f = adults.f_i(f, 1000.0, i)
+    for n in range(200):
+        f = adults.f_n(f, 1000.0, n)
     S_f = 1 - 1 / 7.4
     assert sum(f) == pytest.approx(1000 * (1 - S_f**200) / (1 - S_f))
 
@@ -104,7 +104,7 @@ def test_day_length_matches_almanac_at_davis():
 
 
 def test_fourier_coefficients_match_their_sums():
-    # a_n = (2/365) sum T~_i cos(2 pi n i / 365), b_n = (2/365) sum T~_i sin(2 pi n i / 365);
+    # a_m = (2/365) sum T~_n cos(2 pi m n / 365), b_m = (2/365) sum T~_n sin(2 pi m n / 365);
     # a_0 / 2 is the mean.
     T_tilde = np.array(temperature.T_tilde)
     w = 2 * np.pi * np.arange(365) / 365
@@ -123,5 +123,5 @@ def test_temperature_repeats_yearly_and_matches_davis():
 
 def test_foragers_get_hive_survival_on_cold_days():
     # Davis normals: 46.7 F on Jan 15 (day 14), 75.5 F on Jul 16 (day 196).
-    assert adults.S_f_i(14) == adults.S_w
-    assert adults.S_f_i(196) == adults.S_f
+    assert adults.S_f_n(14) == adults.S_w
+    assert adults.S_f_n(196) == adults.S_f

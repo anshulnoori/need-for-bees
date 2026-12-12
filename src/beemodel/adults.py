@@ -7,9 +7,9 @@ from beemodel.temperature import T
 S_w = 0.985
 
 
-def w_i(w: list[float], w_0: float, i: int, r_i: float) -> tuple[list[float], float]:
-    stay = [S_w * (1 - h_w(k + 1, T(i), r_i)) * x for k, x in enumerate(w)]
-    move = [S_w * h_w(k + 1, T(i), r_i) * x for k, x in enumerate(w)]
+def w_n(w: list[float], w_0: float, n: int, r_n: float) -> tuple[list[float], float]:
+    stay = [S_w * (1 - h_w(k + 1, T(n), r_n)) * x for k, x in enumerate(w)]
+    move = [S_w * h_w(k + 1, T(n), r_n) * x for k, x in enumerate(w)]
     return [w_0, *stay], sum(move)
 
 
@@ -19,12 +19,12 @@ S_f = 1 - 1 / 7.4
 T_min = 50.0
 
 
-def S_f_i(i: int) -> float:
-    return S_f if T(i) >= T_min else S_w
+def S_f_n(n: int) -> float:
+    return S_f if T(n) >= T_min else S_w
 
 
-def f_i(f: list[float], f_0: float, i: int) -> list[float]:
-    return [f_0, *(S_f_i(i) * x for x in f)]
+def f_n(f: list[float], f_0: float, n: int) -> list[float]:
+    return [f_0, *(S_f_n(n) * x for x in f)]
 
 
 # Workers and foragers, day by day
@@ -36,10 +36,10 @@ def N_w_N_f(days: int) -> tuple[list[float], list[float]]:
     N_w: list[float] = []
     N_f: list[float] = []
     w_0s = w_0(days)
-    for i in range(days):
-        r_i = sum(f) / (sum(w) + sum(f)) if sum(w) + sum(f) > 0 else r_bar
-        w, f_0 = w_i(w, float(w_0s[i]), i, r_i)
-        f = f_i(f, f_0, i)
+    for n in range(days):
+        r_n = sum(f) / (sum(w) + sum(f)) if sum(w) + sum(f) > 0 else r_bar
+        w, f_0 = w_n(w, float(w_0s[n]), n, r_n)
+        f = f_n(f, f_0, n)
         N_w.append(sum(w))
         N_f.append(sum(f))
     return N_w, N_f

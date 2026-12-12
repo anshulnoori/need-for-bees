@@ -70,9 +70,9 @@ def plot_huang() -> Figure:
 
 def plot_T() -> Figure:
     fig, ax = plt.subplots()
-    i = np.arange(365)
-    ax.scatter(i, T_tilde, s=4, color="0.6", label=r"NOAA daily normals $\tilde T_i$")
-    ax.plot(i, [T(d) for d in range(365)], color="C3", label="Fit $T_i$")
+    n = np.arange(365)
+    ax.scatter(n, T_tilde, s=4, color="0.6", label=r"NOAA daily normals $\tilde T_n$")
+    ax.plot(n, [T(d) for d in range(365)], color="C3", label="Fit $T_n$")
     ax.set_xticks([0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334], months)
     ax.set_xlim(0, 364)
     ax.set_ylabel("Temperature (°F)")

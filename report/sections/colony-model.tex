@@ -7,7 +7,7 @@
     First day of foraging & 56,661 days of 3,374 bees & $k_d,\ y_d$ & \cite{prado2020, prado2020data} \\ \hline
     Foraging vs.\ share of old bees & 12 colonies & $r_c,\ y_c$ & \cite[Fig.~2]{huang1996} \\ \hline
     Temperature at Prado et al.'s sites & ERA5 daily means & $T_d$ & \cite{hersbach2020} \\ \hline
-    Davis 2 WSW Exp Farm temperature & 1991--2020 daily normals & $\tilde T_i$ & \cite{noaa2021normals} \\ \hline
+    Davis 2 WSW Exp Farm temperature & 1991--2020 daily normals & $\tilde T_n$ & \cite{noaa2021normals} \\ \hline
   \end{tabular}
   \caption{Data we fit.}
   \label{tab:data}
@@ -32,70 +32,70 @@
   \label{fig:fit-huang}
 \end{figure}
 
-\subsection{$T_i$}
+\subsection{$T_n$}
 \begin{align}
-	X_n & =\sum_{i=0}^{364}\tilde T_i\,e^{-2\pi j n i/365}
-	=\sum_{i=0}^{364}\tilde T_i\cos\frac{2\pi n i}{365}-j\sum_{i=0}^{364}\tilde T_i\sin\frac{2\pi n i}{365} \\
-	a_n & =\frac{2\operatorname{Re}X_n}{365}=\frac{2}{365}\sum_{i=0}^{364}\tilde T_i\cos\frac{2\pi n i}{365},\qquad
-	b_n=-\frac{2\operatorname{Im}X_n}{365}=\frac{2}{365}\sum_{i=0}^{364}\tilde T_i\sin\frac{2\pi n i}{365} \\
-	T_i & =\frac{a_0}{2}+\sum_{n=1}^{H}\left(a_n\cos\frac{2\pi n i}{365}+b_n\sin\frac{2\pi n i}{365}\right)
+	X_m & =\sum_{n=0}^{364}\tilde T_n\,e^{-2\pi i m n/365}
+	=\sum_{n=0}^{364}\tilde T_n\cos\frac{2\pi m n}{365}-i\sum_{n=0}^{364}\tilde T_n\sin\frac{2\pi m n}{365} \\
+	a_m & =\frac{2\operatorname{Re}X_m}{365}=\frac{2}{365}\sum_{n=0}^{364}\tilde T_n\cos\frac{2\pi m n}{365},\qquad
+	b_m=-\frac{2\operatorname{Im}X_m}{365}=\frac{2}{365}\sum_{n=0}^{364}\tilde T_n\sin\frac{2\pi m n}{365} \\
+	T_n & =\frac{a_0}{2}+\sum_{m=1}^{H}\left(a_m\cos\frac{2\pi m n}{365}+b_m\sin\frac{2\pi m n}{365}\right)
 \end{align}
 \modelcode{temperature}{8}{30}
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fit-T}
-  \caption{$T_i$ fit.}
+  \caption{$T_n$ fit.}
   \label{fig:fit-T}
 \end{figure}
 
 \section{Eggs}
 \begin{align}
-	e_{k,i} & =S_e\,e_{k-1,i-1}=\cdots=\boxed{e_{0,i-k}\,S_e^{k}},\qquad 0\le k\le t_e-1,\qquad e_{0,i}=E_i \\
-	N_{e,i} & =\sum_{k=0}^{t_e-1}e_{k,i}=\sum_{k=0}^{t_e-1}e_{0,i-k}\,S_e^{k} \\
-	l_{0,i} & =S_e\,e_{t_e-1,i-1}=e_{0,i-t_e}\,S_e^{t_e}
+	e_{k,n} & =S_e\,e_{k-1,n-1}=\cdots=\boxed{e_{0,n-k}\,S_e^{k}},\qquad 0\le k\le t_e-1,\qquad e_{0,n}=E_n \\
+	N_{e,n} & =\sum_{k=0}^{t_e-1}e_{k,n}=\sum_{k=0}^{t_e-1}e_{0,n-k}\,S_e^{k} \\
+	l_{0,n} & =S_e\,e_{t_e-1,n-1}=e_{0,n-t_e}\,S_e^{t_e}
 \end{align}
 \modelcode{brood}{4}{33}
 
 \section{Larvae}
 \begin{align}
-	l_{k,i} & =S_l\,l_{k-1,i-1}=\cdots=\boxed{l_{0,i-k}\,S_l^{k}},\qquad 0\le k\le t_l-1 \\
-	N_{l,i} & =\sum_{k=0}^{t_l-1}l_{k,i}=\sum_{k=0}^{t_l-1}l_{0,i-k}\,S_l^{k} \\
-	p_{0,i} & =S_l\,l_{t_l-1,i-1}=l_{0,i-t_l}\,S_l^{t_l}
+	l_{k,n} & =S_l\,l_{k-1,n-1}=\cdots=\boxed{l_{0,n-k}\,S_l^{k}},\qquad 0\le k\le t_l-1 \\
+	N_{l,n} & =\sum_{k=0}^{t_l-1}l_{k,n}=\sum_{k=0}^{t_l-1}l_{0,n-k}\,S_l^{k} \\
+	p_{0,n} & =S_l\,l_{t_l-1,n-1}=l_{0,n-t_l}\,S_l^{t_l}
 \end{align}
 \modelcode{brood}{36}{47}
 
 \section{Pupae}
 \begin{align}
-	p_{k,i} & =S_p\,p_{k-1,i-1}=\cdots=\boxed{p_{0,i-k}\,S_p^{k}},\qquad 0\le k\le t_p-1 \\
-	N_{p,i} & =\sum_{k=0}^{t_p-1}p_{k,i}=\sum_{k=0}^{t_p-1}p_{0,i-k}\,S_p^{k} \\
-	w_{0,i} & =S_p\,p_{t_p-1,i-1}=p_{0,i-t_p}\,S_p^{t_p}
+	p_{k,n} & =S_p\,p_{k-1,n-1}=\cdots=\boxed{p_{0,n-k}\,S_p^{k}},\qquad 0\le k\le t_p-1 \\
+	N_{p,n} & =\sum_{k=0}^{t_p-1}p_{k,n}=\sum_{k=0}^{t_p-1}p_{0,n-k}\,S_p^{k} \\
+	w_{0,n} & =S_p\,p_{t_p-1,n-1}=p_{0,n-t_p}\,S_p^{t_p}
 \end{align}
 \modelcode{brood}{50}{61}
 
 \section{Workers}
 \begin{align}
-	r_i & =\frac{N_{f,i-1}}{N_{w,i-1}+N_{f,i-1}} \\
-	w_{k,i} & =S_w\bigl(1-h_w(k,T_i,r_i)\bigr)\,w_{k-1,i-1} \\
-	N_{w,i} & =\sum_{k\ge0}w_{k,i} \\
-	f_{0,i} & =\sum_{k\ge1}S_w\,h_w(k,T_i,r_i)\,w_{k-1,i-1}
+	r_n & =\frac{N_{f,n-1}}{N_{w,n-1}+N_{f,n-1}} \\
+	w_{k,n} & =S_w\bigl(1-h_w(k,T_n,r_n)\bigr)\,w_{k-1,n-1} \\
+	N_{w,n} & =\sum_{k\ge0}w_{k,n} \\
+	f_{0,n} & =\sum_{k\ge1}S_w\,h_w(k,T_n,r_n)\,w_{k-1,n-1}
 \end{align}
 \modelcode{adults}{5}{13}
 
 \section{Foragers}
 \begin{align}
-	S_{f,i} & =\begin{cases}S_f & T_i\ge T_{\min}\\ S_w & T_i<T_{\min}\end{cases} \\
-	f_{k,i} & =S_{f,i}\,f_{k-1,i-1}=S_{f,i}S_{f,i-1}\,f_{k-2,i-2}=\cdots=\boxed{f_{0,i-k}\prod_{m=0}^{k-1}S_{f,i-m}} \\
-	N_{f,i} & =\sum_{k\ge0}f_{k,i}
+	S_{f,n} & =\begin{cases}S_f & T_n\ge T_{\min}\\ S_w & T_n<T_{\min}\end{cases} \\
+	f_{k,n} & =S_{f,n}\,f_{k-1,n-1}=S_{f,n}S_{f,n-1}\,f_{k-2,n-2}=\cdots=\boxed{f_{0,n-k}\prod_{j=0}^{k-1}S_{f,n-j}} \\
+	N_{f,n} & =\sum_{k\ge0}f_{k,n}
 \end{align}
 \modelcode{adults}{16}{44}
 
 \section{Drones}
 \begin{align}
-	\delta_i & =\arcsin\Bigl(0.39795\cos\Bigl(0.2163108 \nonumber \\
-	& \qquad+2\arctan\bigl(0.9671396\tan\bigl(0.0086\,((i\bmod365)-185)\bigr)\bigr)\Bigr)\Bigr) \\
-	D_i & =24-\frac{24}{\pi}\arccos\frac{\sin0.8333^\circ+\sin38.5350^\circ\sin\delta_i}{\cos38.5350^\circ\cos\delta_i} \\
-	Z_i & =0.284\log_{10}\max(1,\ 0.1\,D_i)\cdot0.797\log_{10}\max(1,\ 0.0006\,N_{f,i-1}) \\
-	d_{k,i} & =S_d\,d_{k-1,i-1}=\cdots=\boxed{d_{0,i-k}\,S_d^{k}},\qquad 0\le k\le t_d-1,\qquad d_{0,i}=\frac{Z_i}{1-Z_i}E_i \\
-	N_{d,i} & =\sum_{k=0}^{t_d-1}d_{k,i}=\sum_{k=0}^{t_d-1}d_{0,i-k}\,S_d^{k}
+	\delta_n & =\arcsin\Bigl(0.39795\cos\Bigl(0.2163108 \nonumber \\
+	& \qquad+2\arctan\bigl(0.9671396\tan\bigl(0.0086\,((n\bmod365)-185)\bigr)\bigr)\Bigr)\Bigr) \\
+	D_n & =24-\frac{24}{\pi}\arccos\frac{\sin0.8333^\circ+\sin38.5350^\circ\sin\delta_n}{\cos38.5350^\circ\cos\delta_n} \\
+	Z_n & =0.284\log_{10}\max(1,\ 0.1\,D_n)\cdot0.797\log_{10}\max(1,\ 0.0006\,N_{f,n-1}) \\
+	d_{k,n} & =S_d\,d_{k-1,n-1}=\cdots=\boxed{d_{0,n-k}\,S_d^{k}},\qquad 0\le k\le t_d-1,\qquad d_{0,n}=\frac{Z_n}{1-Z_n}E_n \\
+	N_{d,n} & =\sum_{k=0}^{t_d-1}d_{k,n}=\sum_{k=0}^{t_d-1}d_{0,n-k}\,S_d^{k}
 \end{align}
 \modelcode{drones}{7}{42}
