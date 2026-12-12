@@ -19,10 +19,7 @@
 	m_T & =c_0+c_1(T-65) \\
 	m_r & =e^{c_2(r-\bar r)},\qquad \bar r=\frac{1}{1+2.3} \\
 	h_w(k,T,r) & =\min(1,\ m_k\,m_T\,m_r) \\
-	\ell & =\sum_{d}\Bigl[y_d\ln h_w(k_d,T_d,\bar r)+(1-y_d)\ln\bigl(1-h_w(k_d,T_d,\bar r)\bigr)\Bigr] \\
-	(c_0,c_1,k_0,s) & =\arg\max\ell=\arg\min(-\ell) \\
-	\ln y_c & =\alpha+c_2r_c \\
-	(\alpha,c_2) & =\arg\min\sum_{c}\bigl(\ln y_c-\alpha-c_2r_c\bigr)^2
+	\ln y_c & =\alpha+c_2r_c
 \end{align}
 \modelcode{fitting}{9}{48}
 \begin{figure}[H]
