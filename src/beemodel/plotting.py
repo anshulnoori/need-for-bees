@@ -35,25 +35,20 @@ def save(fig: Figure, name: str) -> Path:
 
 
 def plot_h_w() -> Figure:
-    fig, ax = plt.subplots()
-    ages = np.arange(41)
-    for (lo, hi), color in zip(((50, 64), (64, 69), (69, 88)), ("C0", "C2", "C3"), strict=True):
-        m = (T_d >= lo) & (T_d < hi)
-        n = np.array([np.sum(m & (k_d == a)) for a in ages])
-        rate = np.array(
-            [y_d[m & (k_d == a)].mean() if c else np.nan for a, c in zip(ages, n, strict=True)]
-        )
-        ax.scatter(ages[n >= 30], rate[n >= 30], s=10, color=color, alpha=0.6)
-        T = float(T_d[m].mean())
-        ax.plot(
-            ages,
-            [h_w(a, T, r_bar) for a in range(41)],
-            color=color,
-            label=f"{lo}–{hi} °F (fit at {T:.0f} °F)",
-        )
+    fig = plt.figure(figsize=(6.5, 4.8))
+    ax = fig.add_subplot(projection="3d")
+    k, T = np.meshgrid(np.arange(41), np.linspace(50, 88, 39))
+    h = np.vectorize(lambda k, T: h_w(int(k), T, r_bar))(k, T)
+    ax.plot_surface(k, T, h, cmap="viridis", alpha=0.75, linewidth=0)
+    for age in range(41):
+        for lo in range(50, 88, 4):
+            m = (k_d == age) & (T_d >= lo) & (T_d < lo + 4)
+            if m.sum() >= 40:
+                ax.scatter(age, lo + 2, y_d[m].mean(), color="k", s=6)
     ax.set_xlabel("Age $k$ (days)")
-    ax.set_ylabel("Share starting to forage that day")
-    ax.legend(frameon=False)
+    ax.set_ylabel("Temperature $T$ (°F)")
+    ax.set_zlabel(r"$h_w(k,T,\bar r)$", labelpad=10)
+    ax.view_init(elev=22, azim=-125)
     return fig
 
 
