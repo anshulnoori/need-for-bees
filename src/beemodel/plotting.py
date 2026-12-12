@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.figure import Figure
 
-from beemodel.fitting import T_d, alpha, beta_3, h_w, k_d, r_c, y_c, y_d
+from beemodel.fitting import T_d, alpha, c_2, h_w, k_d, r_bar, r_c, y_c, y_d
 from beemodel.temperature import T, T_tilde
 
 # Figures for report/figures/
@@ -47,7 +47,7 @@ def plot_h_w() -> Figure:
         T = float(T_d[m].mean())
         ax.plot(
             ages,
-            [h_w(a, T) for a in range(41)],
+            [h_w(a, T, r_bar) for a in range(41)],
             color=color,
             label=f"{lo}–{hi} °F (fit at {T:.0f} °F)",
         )
@@ -61,7 +61,7 @@ def plot_huang() -> Figure:
     fig, ax = plt.subplots()
     r = np.linspace(0, 0.4, 100)
     ax.scatter(r_c, y_c, s=14, color="C0", label="Huang and Robinson, Fig. 2")
-    ax.plot(r, np.exp(alpha + beta_3 * r), color="C0", label=r"$e^{\alpha+\beta_3 r}$")
+    ax.plot(r, np.exp(alpha + c_2 * r), color="C0", label=r"$e^{\alpha+c_2 r}$")
     ax.set_xlabel("Share of old bees $r_c$")
     ax.set_ylabel("Share of young bees that\nstarted foraging $y_c$")
     ax.legend(frameon=False)

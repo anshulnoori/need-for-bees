@@ -1,5 +1,5 @@
 from beemodel.brood import w_0
-from beemodel.fitting import h_w
+from beemodel.fitting import h_w, r_bar
 from beemodel.temperature import T
 
 # Workers
@@ -7,9 +7,9 @@ from beemodel.temperature import T
 S_w = 0.985
 
 
-def w_i(w: list[float], w_0: float, i: int) -> tuple[list[float], float]:
-    stay = [S_w * (1 - h_w(k + 1, T(i))) * x for k, x in enumerate(w)]
-    move = [S_w * h_w(k + 1, T(i)) * x for k, x in enumerate(w)]
+def w_i(w: list[float], w_0: float, i: int, r_i: float) -> tuple[list[float], float]:
+    stay = [S_w * (1 - h_w(k + 1, T(i), r_i)) * x for k, x in enumerate(w)]
+    move = [S_w * h_w(k + 1, T(i), r_i) * x for k, x in enumerate(w)]
     return [w_0, *stay], sum(move)
 
 
@@ -37,7 +37,8 @@ def P_w_P_f(days: int) -> tuple[list[float], list[float]]:
     P_f: list[float] = []
     w_0s = w_0(days)
     for i in range(days):
-        w, f_0 = w_i(w, float(w_0s[i]), i)
+        r_i = sum(f) / (sum(w) + sum(f)) if sum(w) + sum(f) > 0 else r_bar
+        w, f_0 = w_i(w, float(w_0s[i]), i, r_i)
         f = f_i(f, f_0, i)
         P_w.append(sum(w))
         P_f.append(sum(f))

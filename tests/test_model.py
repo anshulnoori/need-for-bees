@@ -49,16 +49,26 @@ def test_fit_is_the_maximum_of_ell():
 
 def test_h_w_is_zero_when_young_and_levels_off_at_the_ceiling():
     f = fitting
-    assert f.h_w(0, 65) < 0.001
-    assert f.h_w(int(round(f.k_0)), 65) == pytest.approx(f.c_0 / 2, rel=0.1)
-    assert f.h_w(60, 80) == pytest.approx(f.c_0 + 15 * f.c_1, rel=1e-6)
+    assert f.h_w(0, 65, f.r_bar) < 0.001
+    assert f.h_w(int(round(f.k_0)), 65, f.r_bar) == pytest.approx(f.c_0 / 2, rel=0.1)
+    assert f.h_w(60, 80, f.r_bar) == pytest.approx(f.c_0 + 15 * f.c_1, rel=1e-6)
+
+
+def test_fewer_foragers_raise_h_w_by_e_to_the_c_2_delta_r():
+    # c_2 = -7.07: dropping r by 0.1 below normal multiplies h_w by e^0.707, about 2.03.
+    # A product above 1 is capped at 1.
+    f = fitting
+    assert f.c_2 == pytest.approx(-7.07, abs=0.01)
+    ratio = f.h_w(30, 70, f.r_bar - 0.1) / f.h_w(30, 70, f.r_bar)
+    assert ratio == pytest.approx(np.exp(0.1 * 7.067), rel=1e-3)
+    assert f.h_w(30, 70, -10.0) == 1.0
 
 
 def test_each_worker_age_class_splits_into_stayers_and_new_foragers(monkeypatch):
     # S_w = 0.985 and h_w = 1/4 at every age: 100 and 200 workers survive as 98.5 and 197,
     # a quarter of each becomes a forager, three quarters stay and age one day.
-    monkeypatch.setattr(adults, "h_w", lambda k, T_i: 0.25)
-    w, f_0 = adults.w_i([100.0, 200.0], 1000.0, 50)
+    monkeypatch.setattr(adults, "h_w", lambda k, T, r: 0.25)
+    w, f_0 = adults.w_i([100.0, 200.0], 1000.0, 50, 0.3)
     assert w == pytest.approx([1000.0, 0.75 * 98.5, 0.75 * 197])
     assert f_0 == pytest.approx(0.25 * (98.5 + 197))
 

@@ -13,20 +13,18 @@
   \label{tab:data}
 \end{table}
 
-\subsection{$h_w(k,T)$}
+\subsection{$h_w(k,T,r)$}
 \begin{align}
-	h_w(k,T) & =\frac{c_0+c_1(T-65)}{1+e^{-(k-k_0)/s}} \\
-	h_w(k_d,T_d)^{y_d}\bigl(1-h_w(k_d,T_d)\bigr)^{1-y_d} & =\begin{cases}h_w(k_d,T_d) & y_d=1\\ 1-h_w(k_d,T_d) & y_d=0\end{cases} \\
-	\ell & =\ln\Bigl[h_w(k_1,T_1)^{y_1}\bigl(1-h_w(k_1,T_1)\bigr)^{1-y_1} \nonumber \\
-	& \qquad\cdot h_w(k_2,T_2)^{y_2}\bigl(1-h_w(k_2,T_2)\bigr)^{1-y_2}\cdots\Bigr] \nonumber \\
-	& =\ln\Bigl[h_w(k_1,T_1)^{y_1}\bigl(1-h_w(k_1,T_1)\bigr)^{1-y_1}\Bigr] \nonumber \\
-	& \qquad+\ln\Bigl[h_w(k_2,T_2)^{y_2}\bigl(1-h_w(k_2,T_2)\bigr)^{1-y_2}\Bigr]+\cdots \nonumber \\
-	& =\boxed{\sum_{d}\Bigl[y_d\ln h_w(k_d,T_d)+(1-y_d)\ln\bigl(1-h_w(k_d,T_d)\bigr)\Bigr]} \\
+	m_k & =\frac{1}{1+e^{-(k-k_0)/s}} \\
+	m_T & =c_0+c_1(T-65) \\
+	m_r & =e^{c_2(r-\bar r)},\qquad \bar r=\frac{1}{1+2.3} \\
+	h_w(k,T,r) & =\min(1,\ m_k\,m_T\,m_r) \\
+	\ell & =\sum_{d}\Bigl[y_d\ln h_w(k_d,T_d,\bar r)+(1-y_d)\ln\bigl(1-h_w(k_d,T_d,\bar r)\bigr)\Bigr] \\
 	(c_0,c_1,k_0,s) & =\arg\max\ell=\arg\min(-\ell) \\
-	\ln y_c & =\alpha+\beta_3r_c \\
-	(\alpha,\beta_3) & =\arg\min\sum_{c}\bigl(\ln y_c-\alpha-\beta_3r_c\bigr)^2
+	\ln y_c & =\alpha+c_2r_c \\
+	(\alpha,c_2) & =\arg\min\sum_{c}\bigl(\ln y_c-\alpha-c_2r_c\bigr)^2
 \end{align}
-\modelcode{fitting}{8}{33}
+\modelcode{fitting}{9}{48}
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fit-h_w}
@@ -36,7 +34,7 @@
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fit-huang}
-  \caption{$\beta_3$ fit.}
+  \caption{$c_2$ fit.}
   \label{fig:fit-huang}
 \end{figure}
 
@@ -82,9 +80,10 @@
 
 \section{Workers}
 \begin{align}
-	w_{k,i} & =S_w\bigl(1-h_w(k,T_i)\bigr)\,w_{k-1,i-1} \\
+	r_i & =\frac{P_{f,i-1}}{P_{w,i-1}+P_{f,i-1}} \\
+	w_{k,i} & =S_w\bigl(1-h_w(k,T_i,r_i)\bigr)\,w_{k-1,i-1} \\
 	P_{w,i} & =\sum_{k\ge0}w_{k,i} \\
-	f_{0,i} & =\sum_{k\ge1}S_w\,h_w(k,T_i)\,w_{k-1,i-1}
+	f_{0,i} & =\sum_{k\ge1}S_w\,h_w(k,T_i,r_i)\,w_{k-1,i-1}
 \end{align}
 \modelcode{adults}{5}{13}
 
