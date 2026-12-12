@@ -4,29 +4,24 @@
   \begin{tabular}{|l|l|l|l|}
     \hline
     Data & Measured & Gives & Source \\ \hline
-    First day of foraging & 11,992 days of 735 bees & $k_d,\ y_d$ & \cite{colin2022, colin2022data} \\ \hline
-    First day of foraging & 2,365 days of 117 bees & $k_d,\ y_d$ & \cite{warren2024, warren2024data} \\ \hline
-    First day of foraging & 56,661 days of 3,374 bees & $k_d,\ y_d,\ q_d$ & \cite{prado2020, prado2020data} \\ \hline
+    First day of foraging & 56,661 days of 3,374 bees & $k_d,\ y_d$ & \cite{prado2020, prado2020data} \\ \hline
     Foraging vs.\ share of old bees & 12 colonies & $r_c,\ y_c$ & \cite[Fig.~2]{huang1996} \\ \hline
-    First day of foraging from daily flights & aof R package & $y_d$ & \cite{requier2020} \\ \hline
-    Temperature at each study site & ERA5 daily means & $T_d$ & \cite{hersbach2020} \\ \hline
+    Temperature at Prado et al.'s sites & ERA5 daily means & $T_d$ & \cite{hersbach2020} \\ \hline
     Davis 2 WSW Exp Farm temperature & 1991--2020 daily normals & $\tilde T_i$ & \cite{noaa2021normals} \\ \hline
   \end{tabular}
   \caption{Data we fit.}
   \label{tab:data}
 \end{table}
 
-\subsection{$h_w(k,T,r)$}
+\subsection{$h_w(k,T)$}
 \begin{align}
-	h_w(k,T,r) & =\frac{1}{1+e^{-(\beta_0+\beta_1k+\beta_5\ln(k+1)+\beta_2T+\beta_3(r-\bar r))}},\qquad \bar r=\frac{1}{1+2.3} \\
-	z_d & =\beta_0+\beta_1k_d+\beta_5\ln(k_d+1)+\beta_2T_d+\beta_4q_d \\
-	\ell & =\ln\prod_{d}\Bigl(\frac{1}{1+e^{-z_d}}\Bigr)^{y_d}\Bigl(1-\frac{1}{1+e^{-z_d}}\Bigr)^{1-y_d} \nonumber \\
-	& =\sum_{d}\Bigl[y_d\ln\frac{1}{1+e^{-z_d}}+(1-y_d)\ln\frac{e^{-z_d}}{1+e^{-z_d}}\Bigr] \nonumber \\
-	& =\sum_{d}\bigl[y_dz_d-\ln(1+e^{z_d})\bigr] \\
-	(\beta_0,\beta_1,\beta_2,\beta_4,\beta_5) & =\arg\max\ell=\arg\min(-\ell) \\
+	h_w(k,T) & =\frac{c_0+c_1(T-65)}{1+e^{-(k-k_0)/s}} \\
+	\ell & =\ln\prod_{d}h_w(k_d,T_d)^{y_d}\bigl(1-h_w(k_d,T_d)\bigr)^{1-y_d} \nonumber \\
+	& =\sum_{d}\Bigl[y_d\ln h_w(k_d,T_d)+(1-y_d)\ln\bigl(1-h_w(k_d,T_d)\bigr)\Bigr] \\
+	(c_0,c_1,k_0,s) & =\arg\max\ell=\arg\min(-\ell) \\
 	(\alpha,\beta_3) & =\arg\min\sum_{c}\bigl(\ln y_c-\alpha-\beta_3r_c\bigr)^2
 \end{align}
-\modelcode{fitting}{8}{38}
+\modelcode{fitting}{8}{33}
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fit-h_w}
@@ -82,12 +77,11 @@
 
 \section{Workers}
 \begin{align}
-	r_i & =\frac{P_{f,i-1}}{P_{w,i-1}+P_{f,i-1}} \\
-	w_{k,i} & =S_w\bigl(1-h_w(k,T_i,r_i)\bigr)\,w_{k-1,i-1} \\
+	w_{k,i} & =S_w\bigl(1-h_w(k,T_i)\bigr)\,w_{k-1,i-1} \\
 	P_{w,i} & =\sum_{k\ge0}w_{k,i} \\
-	f_{0,i} & =\sum_{k\ge1}S_w\,h_w(k,T_i,r_i)\,w_{k-1,i-1}
+	f_{0,i} & =\sum_{k\ge1}S_w\,h_w(k,T_i)\,w_{k-1,i-1}
 \end{align}
-\modelcode{adults}{5}{14}
+\modelcode{adults}{5}{13}
 
 \section{Foragers}
 \begin{align}
@@ -95,7 +89,7 @@
 	f_{k,i} & =S_{f,i}\,f_{k-1,i-1}=S_{f,i}S_{f,i-1}\,f_{k-2,i-2}=\cdots=\boxed{f_{0,i-k}\prod_{m=0}^{k-1}S_{f,i-m}} \\
 	P_{f,i} & =\sum_{k\ge0}f_{k,i}
 \end{align}
-\modelcode{adults}{16}{45}
+\modelcode{adults}{16}{44}
 
 \section{Drones}
 \begin{align}

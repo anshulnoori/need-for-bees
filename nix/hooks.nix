@@ -72,7 +72,7 @@
     };
 
     devShells.default = pkgs.mkShellNoCC {
-      inputsFrom = [config.devShells.python config.devShells.report config.devShells.r];
+      inputsFrom = [config.devShells.python config.devShells.report];
       packages = config.pre-commit.settings.enabledPackages ++ [pkgs.pre-commit];
       shellHook = config.pre-commit.installationScript;
     };

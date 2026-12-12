@@ -34,33 +34,31 @@ def test_first_workers_emerge_on_day_20():
     assert w_0[120] == pytest.approx(E(100) * 0.97**3 * 0.99**5 * 0.999**12)
 
 
-def test_fit_solves_the_logistic_score_equations():
-    # At the maximum of ell, sum(y - h) x = 0 for x = 1, k, T, q, ln(k + 1), where h uses z_d.
-    # 445 + 36 + 1,621 = 2,102 of the 11,992 + 2,365 + 56,661 = 71,018 bee-days
-    # (Colin, Warren, Prado) are foraging starts.
+def test_fit_is_the_maximum_of_ell():
+    # 1,621 of Prado et al.'s 56,661 bee-days are foraging starts. Moving any of
+    # c_0, c_1, k_0, s by 1% in either direction lowers ell.
     f = fitting
-    h = 1 / (
-        1
-        + np.exp(
-            -(
-                f.beta_0
-                + f.beta_1 * f.k_d
-                + f.beta_2 * f.T_d
-                + f.beta_4 * f.q_d
-                + f.beta_5 * np.log(f.k_d + 1)
-            )
-        )
-    )
-    assert f.y_d.sum() == 2_102 and len(f.y_d) == 71_018 and f.q_d.sum() == 56_661
-    for x in (np.ones_like(h), f.k_d, f.T_d, f.q_d, np.log(f.k_d + 1)):
-        assert abs(np.sum((f.y_d - h) * x)) < 0.01 * np.sum(f.y_d * x)
+    assert f.y_d.sum() == 1_621 and len(f.y_d) == 56_661
+    c = np.array([f.c_0, f.c_1, f.k_0, f.s])
+    for n in range(4):
+        for step in (0.99, 1.01):
+            moved = c.copy()
+            moved[n] *= step
+            assert f.ell(moved) < f.ell(c)
+
+
+def test_h_w_is_zero_when_young_and_levels_off_at_the_ceiling():
+    f = fitting
+    assert f.h_w(0, 65) < 0.001
+    assert f.h_w(int(round(f.k_0)), 65) == pytest.approx(f.c_0 / 2, rel=0.1)
+    assert f.h_w(60, 80) == pytest.approx(f.c_0 + 15 * f.c_1, rel=1e-6)
 
 
 def test_each_worker_age_class_splits_into_stayers_and_new_foragers(monkeypatch):
     # S_w = 0.985 and h_w = 1/4 at every age: 100 and 200 workers survive as 98.5 and 197,
     # a quarter of each becomes a forager, three quarters stay and age one day.
-    monkeypatch.setattr(adults, "h_w", lambda k, T_i, r_i: 0.25)
-    w, f_0 = adults.w_i([100.0, 200.0], 1000.0, 50, 0.3)
+    monkeypatch.setattr(adults, "h_w", lambda k, T_i: 0.25)
+    w, f_0 = adults.w_i([100.0, 200.0], 1000.0, 50)
     assert w == pytest.approx([1000.0, 0.75 * 98.5, 0.75 * 197])
     assert f_0 == pytest.approx(0.25 * (98.5 + 197))
 

@@ -19,7 +19,7 @@ We are building the model one section at a time: math first, then code.
 | Part | Module | State |
 | --- | --- | --- |
 | Temperature $T_i$ (Fourier fit to NOAA normals, Davis, CA) | `temperature.py` | done |
-| Worker-to-forager curve $h_w$ (RFID data and Huang & Robinson 1996) | `fitting.py` | done |
+| Worker-to-forager curve $h_w$ (age and temperature, Prado et al. 2020) | `fitting.py` | demand still to add |
 | Eggs, larvae, pupae | `brood.py` | done; egg-laying rate $E_i$ is a placeholder |
 | Workers and foragers | `adults.py` | done |
 | Drones | `drones.py` | done |
@@ -37,7 +37,7 @@ direnv allow        # or: nix develop
 uv sync             # install NumPy, SciPy, Matplotlib, pytest, ruff, mypy from uv.lock
 ```
 
-The dev shell provides Python 3.14, uv, R, TeX Live, and the Git hooks. Without Nix,
+The dev shell provides Python 3.14, uv, TeX Live, and the Git hooks. Without Nix,
 install [uv](https://docs.astral.sh/uv/) and a TeX distribution with `latexmk` and
 `biber`, then run `uv sync`.
 
@@ -57,13 +57,11 @@ nix fmt                 # format everything
 
 `data/` holds the tables the model reads: NOAA 1991–2020 daily normals for Davis
 2 WSW Experimental Farm, the points of Huang & Robinson (1996) Fig. 2, and one row
-per bee per day (`*_bee_days.csv`) for the RFID studies of Colin et al. (2022),
-Warren et al. (2024), and Prado et al. (2020), with ERA5 temperatures at each site.
+per bee per day (`prado2020_bee_days.csv`) for the RFID study of Prado et al. (2020),
+with the ERA5 temperature at each site.
 
-The `*_bee_days.py` scripts rebuild those tables from the raw Dryad downloads, which
-are not in the repository. `rfid.py` turns antenna reads into daily flights with
-Prado et al.'s trip filter, and `aof.R` finds each bee's first foraging day with
-Prado et al.'s `aof` R package, which the dev shell provides.
+`prado2020_bee_days.py` rebuilds that table from the raw Dryad download
+(`Bee_Life_History_Traits_RSOS.csv`), which is not in the repository.
 
 ## Report
 
