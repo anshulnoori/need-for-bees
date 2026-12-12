@@ -7,7 +7,7 @@
     First day of foraging & 56,661 days of 3,374 bees & $k_d,\ y_d$ & \cite{prado2020, prado2020data} \\ \hline
     Foraging vs.\ share of old bees & 12 colonies & $r_c,\ y_c$ & \cite[Fig.~2]{huang1996} \\ \hline
     Temperature at Prado et al.'s sites & ERA5 daily means & $T_d$ & \cite{hersbach2020} \\ \hline
-    Davis 2 WSW Exp Farm temperature & 1991--2020 daily normals & $\tilde T_n$ & \cite{noaa2021normals} \\ \hline
+    Davis 2 WSW Exp Farm temperature & 1991--2020 daily normals ($^\circ$F to $^\circ$C) & $\tilde T_n$ & \cite{noaa2021normals} \\ \hline
   \end{tabular}
   \caption{Data we fit.}
   \label{tab:data}
@@ -40,7 +40,7 @@
 	b_m=-\frac{2\operatorname{Im}X_m}{365}=\frac{2}{365}\sum_{n=0}^{364}\tilde T_n\sin\frac{2\pi m n}{365} \\
 	T_n & =\frac{a_0}{2}+\sum_{m=1}^{H}\left(a_m\cos\frac{2\pi m n}{365}+b_m\sin\frac{2\pi m n}{365}\right)
 \end{align}
-\modelcode{temperature}{8}{30}
+\modelcode{temperature}{8}{32}
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fit-T}
@@ -48,13 +48,23 @@
   \label{fig:fit-T}
 \end{figure}
 
+\section{Egg-Laying Rate}
+\begin{align}
+	\delta_n & =\arcsin\Bigl(0.39795\cos\Bigl(0.2163108 \nonumber \\
+	& \qquad+2\arctan\bigl(0.9671396\tan\bigl(0.0086\,((n\bmod365)-185)\bigr)\bigr)\Bigr)\Bigr) \\
+	D_n & =24-\frac{24}{\pi}\arccos\frac{\sin0.8333^\circ+\sin38.5350^\circ\sin\delta_n}{\cos38.5350^\circ\cos\delta_n} \\
+	E_n & =2000\cdot\min\bigl(1,\ \max(0,\ -0.0006\,T_n^2+0.05\,T_n+0.021)\bigr) \nonumber \\
+	& \qquad\cdot\min\bigl(1,\ \max(0,\ 7.889\log_{10}(0.1\,(D_n+0.3)))\bigr)
+\end{align}
+\modelcode{brood}{6}{30}
+
 \section{Eggs}
 \begin{align}
 	e_{k,n} & =S_e\,e_{k-1,n-1}=\cdots=\boxed{e_{0,n-k}\,S_e^{k}},\qquad 0\le k\le t_e-1,\qquad e_{0,n}=E_n \\
 	N_{e,n} & =\sum_{k=0}^{t_e-1}e_{k,n}=\sum_{k=0}^{t_e-1}e_{0,n-k}\,S_e^{k} \\
 	l_{0,n} & =S_e\,e_{t_e-1,n-1}=e_{0,n-t_e}\,S_e^{t_e}
 \end{align}
-\modelcode{brood}{4}{33}
+\modelcode{brood}{33}{48}
 
 \section{Larvae}
 \begin{align}
@@ -62,7 +72,7 @@
 	N_{l,n} & =\sum_{k=0}^{t_l-1}l_{k,n}=\sum_{k=0}^{t_l-1}l_{0,n-k}\,S_l^{k} \\
 	p_{0,n} & =S_l\,l_{t_l-1,n-1}=l_{0,n-t_l}\,S_l^{t_l}
 \end{align}
-\modelcode{brood}{36}{47}
+\modelcode{brood}{51}{62}
 
 \section{Pupae}
 \begin{align}
@@ -70,7 +80,7 @@
 	N_{p,n} & =\sum_{k=0}^{t_p-1}p_{k,n}=\sum_{k=0}^{t_p-1}p_{0,n-k}\,S_p^{k} \\
 	w_{0,n} & =S_p\,p_{t_p-1,n-1}=p_{0,n-t_p}\,S_p^{t_p}
 \end{align}
-\modelcode{brood}{50}{61}
+\modelcode{brood}{65}{76}
 
 \section{Workers}
 \begin{align}
@@ -91,11 +101,8 @@
 
 \section{Drones}
 \begin{align}
-	\delta_n & =\arcsin\Bigl(0.39795\cos\Bigl(0.2163108 \nonumber \\
-	& \qquad+2\arctan\bigl(0.9671396\tan\bigl(0.0086\,((n\bmod365)-185)\bigr)\bigr)\Bigr)\Bigr) \\
-	D_n & =24-\frac{24}{\pi}\arccos\frac{\sin0.8333^\circ+\sin38.5350^\circ\sin\delta_n}{\cos38.5350^\circ\cos\delta_n} \\
 	Z_n & =0.284\log_{10}\max(1,\ 0.1\,D_n)\cdot0.797\log_{10}\max(1,\ 0.0006\,N_{f,n-1}) \\
 	d_{k,n} & =S_d\,d_{k-1,n-1}=\cdots=\boxed{d_{0,n-k}\,S_d^{k}},\qquad 0\le k\le t_d-1,\qquad d_{0,n}=\frac{Z_n}{1-Z_n}E_n \\
 	N_{d,n} & =\sum_{k=0}^{t_d-1}d_{k,n}=\sum_{k=0}^{t_d-1}d_{0,n-k}\,S_d^{k}
 \end{align}
-\modelcode{drones}{7}{42}
+\modelcode{drones}{7}{30}

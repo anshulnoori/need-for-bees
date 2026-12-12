@@ -64,5 +64,6 @@ explanation in between.
    type aliases, no `Final`.
 3. Use NumPy; write buckets as convolutions, not recursion.
 4. Section-break comments only (`# Eggs`), no docstrings or commentary.
-5. Temperatures stay in °F. Never convert to °C.
+5. Temperatures are in °C, the unit of the BeePop+ formulas. NOAA normals are published
+   in °F and converted once when loaded.
 6. Delete code the model no longer uses.

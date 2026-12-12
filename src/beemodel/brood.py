@@ -1,24 +1,39 @@
 import numpy as np
 from numpy.typing import NDArray
 
+from beemodel.temperature import T
+
+# Egg-laying rate
+
+lat = np.radians(38.5350)
+
+
+def D(n: NDArray[np.int_]) -> NDArray[np.float64]:
+    delta_n = np.arcsin(
+        0.39795 * np.cos(0.2163108 + 2 * np.arctan(0.9671396 * np.tan(0.0086 * (n % 365 - 185))))
+    )
+    D_n: NDArray[np.float64] = 24 - 24 / np.pi * np.arccos(
+        (np.sin(np.radians(0.8333)) + np.sin(lat) * np.sin(delta_n))
+        / (np.cos(lat) * np.cos(delta_n))
+    )
+    return D_n
+
+
+def E(n: int) -> float:
+    if n < 0:
+        return 0.0
+    D_n = float(D(np.array([n]))[0])
+    return float(
+        2000
+        * min(1, max(0, -0.0006 * T(n) ** 2 + 0.05 * T(n) + 0.021))
+        * min(1, max(0, 7.889 * np.log10(0.1 * (D_n + 0.3))))
+    )
+
+
 # Eggs
 
 S_e = 0.97
 t_e = 3
-
-
-def E(n: int) -> float:
-    # Placeholder until the egg-laying model is done: BEEPOP's temperature and
-    # day-length factors (DeGrandi-Hoffman et al. 1989), no forager factor or queen aging.
-    from beemodel.drones import D
-    from beemodel.temperature import T
-
-    if n < 0:
-        return 0.0
-    D_n = float(D(np.array([n]))[0])
-    m_T = np.clip(-0.000185185 * T(n) ** 2 + 0.0396296 * T(n) - 1.057519, 0, 1)
-    m_D = 0.0 if D_n <= 9.5 else np.clip(7.889 * np.log10(0.1 * (D_n + 0.3)), 0, 1)
-    return float(2000 * m_T * m_D)
 
 
 def e_0(days: int) -> NDArray[np.float64]:

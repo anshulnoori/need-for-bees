@@ -49,10 +49,10 @@ def test_fit_is_the_maximum_of_ell():
 
 def test_h_w_is_zero_when_young_and_levels_off_at_the_temperature_line():
     f = fitting
-    assert f.h_w(0, 65, f.r_bar) < 0.001
+    assert f.h_w(0, 18, f.r_bar) < 0.001
     k_half = int(round(-f.beta_0 / f.beta_1))
-    assert f.h_w(k_half, 65, f.r_bar) == pytest.approx((f.beta_2 + 65 * f.beta_3) / 2, rel=0.1)
-    assert f.h_w(60, 80, f.r_bar) == pytest.approx(f.beta_2 + 80 * f.beta_3, rel=1e-6)
+    assert f.h_w(k_half, 18, f.r_bar) == pytest.approx((f.beta_2 + 18 * f.beta_3) / 2, rel=0.1)
+    assert f.h_w(60, 27, f.r_bar) == pytest.approx(f.beta_2 + 27 * f.beta_3, rel=1e-6)
 
 
 def test_fewer_foragers_raise_h_w_by_e_to_the_beta_4_delta_r():
@@ -60,7 +60,7 @@ def test_fewer_foragers_raise_h_w_by_e_to_the_beta_4_delta_r():
     # At Davis's warmest T_n with no foragers, h_w is still below 1.
     f = fitting
     assert f.beta_4 == pytest.approx(-7.07, abs=0.01)
-    ratio = f.h_w(30, 70, f.r_bar - 0.1) / f.h_w(30, 70, f.r_bar)
+    ratio = f.h_w(30, 21, f.r_bar - 0.1) / f.h_w(30, 21, f.r_bar)
     assert ratio == pytest.approx(np.exp(0.1 * 7.067), rel=1e-3)
     assert f.h_w(60, max(temperature.T(i) for i in range(365)), 0.0) < 1
 
@@ -98,7 +98,7 @@ def test_drone_eggs_add_drones_without_changing_worker_eggs(monkeypatch):
 def test_day_length_matches_almanac_at_davis():
     # Sunrise to sunset at 38.535 N (Davis, California), from the astral package:
     # 14.85 h on June 21 (day 171) and 9.46 h on December 21 (day 354).
-    D = drones.D(np.array([171, 354]))
+    D = brood.D(np.array([171, 354]))
     assert D[0] == pytest.approx(14.85, abs=0.05)
     assert D[1] == pytest.approx(9.46, abs=0.05)
 
@@ -116,12 +116,12 @@ def test_fourier_coefficients_match_their_sums():
 
 def test_temperature_repeats_yearly_and_matches_davis():
     assert temperature.T(400) == pytest.approx(temperature.T(35))
-    # NOAA normals, Davis 2 WSW Exp Farm: 46.7 F on Jan 15 (day 14), 75.5 F on Jul 16 (day 196).
-    assert temperature.T(14) == pytest.approx(46.7, abs=3.6)
-    assert temperature.T(196) == pytest.approx(75.5, abs=3.6)
+    # NOAA normals, Davis 2 WSW Exp Farm: 8.2 C on Jan 15 (day 14), 24.2 C on Jul 16 (day 196).
+    assert temperature.T(14) == pytest.approx(8.2, abs=2)
+    assert temperature.T(196) == pytest.approx(24.2, abs=2)
 
 
 def test_foragers_get_hive_survival_on_cold_days():
-    # Davis normals: 46.7 F on Jan 15 (day 14), 75.5 F on Jul 16 (day 196).
+    # Davis normals: 8.2 C on Jan 15 (day 14), 24.2 C on Jul 16 (day 196).
     assert adults.S_f_n(14) == adults.S_w
     assert adults.S_f_n(196) == adults.S_f

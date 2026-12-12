@@ -9,7 +9,9 @@ from beemodel.fitting import data
 
 with open(data / "USC00042294.csv") as file:
     T_tilde: list[float] = [
-        float(r["DLY-TAVG-NORMAL"]) for r in csv.DictReader(file) if r["DATE"] != "02-29"
+        (float(r["DLY-TAVG-NORMAL"]) - 32) * 5 / 9
+        for r in csv.DictReader(file)
+        if r["DATE"] != "02-29"
     ]
 
 # Fourier fit

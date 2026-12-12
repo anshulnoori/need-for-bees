@@ -22,7 +22,7 @@ def neg_ell(p: NDArray[np.float64]) -> float:
 
 
 beta_0, beta_1, beta_2, beta_3 = minimize(
-    neg_ell, np.array([-6.0, 0.5, -0.03, 0.002]), method="Nelder-Mead", options={"maxiter": 4000}
+    neg_ell, np.array([-6.0, 0.5, 0.03, 0.003]), method="Nelder-Mead", options={"maxiter": 4000}
 ).x
 
 # Huang and Robinson 1996

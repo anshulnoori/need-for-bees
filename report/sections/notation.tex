@@ -17,14 +17,14 @@
     $D_n$;\ $\delta_n$ & Hours from sunrise to sunset on day $n$; the sun's declination on day $n$ \\ \hline\hline
     $t_e,\ t_l,\ t_p,\ t_d$ & Number of days spent as an egg, larva, pupa, drone \\ \hline
     $S_e,\ S_l,\ S_p,\ S_w,\ S_f,\ S_d$;\ $S_{f,n}$ & Probability that an egg, larva, pupa, worker, forager, drone survives one day; that a forager survives day $n$ \\ \hline\hline
-    $h_w(k,T,r)$ & Probability that a worker of age $k$ becomes a forager on a day with mean temperature $T$ ($^\circ$F) and forager share $r$ \\ \hline
+    $h_w(k,T,r)$ & Probability that a worker of age $k$ becomes a forager on a day with mean temperature $T$ ($^\circ$C) and forager share $r$ \\ \hline
     $\beta_0,\ \beta_1$;\ $\beta_2,\ \beta_3$;\ $\beta_4$ & Coefficients of $h_w$: intercept and slope in $k$; intercept and slope in $T$; slope in $r$ \\ \hline
     $\beta_5$ & Intercept of $\ln y_c$ \\ \hline
-    $d$;\ $k_d,\ T_d,\ y_d$ & One bee-day of Prado et al.; the bee's age, the mean temperature ($^\circ$F), and 1 if it is her first day of foraging, else 0 \\ \hline
+    $d$;\ $k_d,\ T_d,\ y_d$ & One bee-day of Prado et al.; the bee's age, the mean temperature ($^\circ$C), and 1 if it is her first day of foraging, else 0 \\ \hline
     $r_n$;\ $\bar r$ & Share of adult bees that are foragers on day $n$; in a healthy colony \\ \hline
     $c$;\ $r_c,\ y_c$ & One colony of Huang and Robinson; its share of old bees, and the share of its young bees that started foraging \\ \hline\hline
-    $T_n$;\ $T_{\min}$ & Fitted mean temperature on day $n$; lowest at which bees fly ($^\circ$F) \\ \hline
-    $\tilde T_n$ & NOAA normal mean temperature on day $n$ ($^\circ$F) \\ \hline
+    $T_n$;\ $T_{\min}$ & Fitted mean temperature on day $n$; lowest at which bees fly ($^\circ$C) \\ \hline
+    $\tilde T_n$ & NOAA normal mean temperature on day $n$ ($^\circ$C) \\ \hline
     $m$;\ $H$ & Frequency (waves per year); number of waves in the fit \\ \hline
     $i$ & $\sqrt{-1}$ \\ \hline
     $X_m$;\ $a_m,\ b_m$ & Discrete Fourier transform of $\tilde T_n$; its cosine and sine coefficients, at frequency $m$ \\ \hline
@@ -35,7 +35,7 @@
   \begin{tabular}{|l|l|l|}
     \hline
     Symbol & Value & Source \\ \hline
-    $E_n$ & placeholder & \cite{degrandi1989} \\ \hline\hline
+    $E_n$ & 2000, $-0.0006$, 0.05, 0.021, 7.889, 0.3 & \cite{pybeepop} \\ \hline\hline
     $t_e,\ t_l,\ t_p$ & 3 d, 5 d, 12 d & \cite[Table~2]{torres2015} \\ \hline
     $t_d$ & 54 d & \cite{rueppell2005} \\ \hline\hline
     $S_e,\ S_l,\ S_p,\ S_w$ & 0.97, 0.99, 0.999, 0.985 & \cite[Table~3]{torres2015} \\ \hline
@@ -43,10 +43,10 @@
     $S_d$ & 1 & no effect on $N_{w,n}$, $N_{f,n}$ \\ \hline\hline
     $\delta_n,\ D_n$ & constants in the equations & \cite{forsythe1995} \\ \hline
     latitude in $D_n$ & $38.5350^\circ$ (Davis 2 WSW Exp Farm) & \cite{noaa2021normals} \\ \hline
-    $Z_n$ & 0.284, 0.797, 0.0006 & \cite{degrandi1989} \\ \hline\hline
-    $T_{\min}$ & $50\,^\circ$F & \fillin{source} \\ \hline\hline
+    $Z_n$ & 0.284, 0.797, 0.0006 & \cite{pybeepop} \\ \hline\hline
+    $T_{\min}$ & $10\,^\circ$C & \fillin{source} \\ \hline\hline
     $\beta_0,\ \beta_1$ & $-6.417$, 0.4644 per d & fitted to \cite{prado2020data} \\ \hline
-    $\beta_2,\ \beta_3$ & $-0.0338$, 0.001864 per $^\circ$F & fitted to \cite{prado2020data} \\ \hline
+    $\beta_2,\ \beta_3$ & 0.0262, 0.003336 per $^\circ$C & fitted to \cite{prado2020data} \\ \hline
     $\beta_4,\ \beta_5$ & $-7.07$, $-0.512$ & fitted to \cite[Fig.~2]{huang1996} \\ \hline
     $\bar r$ & $1/(1+2.3)\approx0.303$ & \cite[Eq.~11]{torres2015} \\ \hline
   \end{tabular}

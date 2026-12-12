@@ -18,9 +18,9 @@ We are building the model one section at a time: math first, then code.
 
 | Part | Module | State |
 | --- | --- | --- |
-| Temperature $T_i$ (Fourier fit to NOAA normals, Davis, CA) | `temperature.py` | done |
+| Temperature $T_n$ (Fourier fit to NOAA normals, Davis, CA) | `temperature.py` | done |
 | Worker-to-forager curve $h_w$ (age and temperature, Prado et al. 2020) | `fitting.py` | demand still to add |
-| Eggs, larvae, pupae | `brood.py` | done; egg-laying rate $E_i$ is a placeholder |
+| Eggs, larvae, pupae | `brood.py` | done; egg-laying rate $E_n$ from BeePop+ temperature and day length |
 | Workers and foragers | `adults.py` | done |
 | Drones | `drones.py` | done |
 | Report figures | `plotting.py` | fitted curves |

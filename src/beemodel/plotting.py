@@ -37,16 +37,16 @@ def save(fig: Figure, name: str) -> Path:
 def plot_h_w() -> Figure:
     fig = plt.figure(figsize=(6.5, 4.8))
     ax = fig.add_subplot(projection="3d")
-    k, T = np.meshgrid(np.arange(41), np.linspace(50, 88, 39))
+    k, T = np.meshgrid(np.arange(41), np.linspace(10, 31, 43))
     h = np.vectorize(lambda k, T: h_w(int(k), T, r_bar))(k, T)
     ax.plot_surface(k, T, h, cmap="viridis", alpha=0.75, linewidth=0)
     for age in range(41):
-        for lo in range(50, 88, 4):
-            m = (k_d == age) & (T_d >= lo) & (T_d < lo + 4)
+        for lo in range(10, 31, 2):
+            m = (k_d == age) & (T_d >= lo) & (T_d < lo + 2)
             if m.sum() >= 40:
-                ax.scatter(age, lo + 2, y_d[m].mean(), color="k", s=6)
+                ax.scatter(age, lo + 1, y_d[m].mean(), color="k", s=6)
     ax.set_xlabel("Age $k$ (days)")
-    ax.set_ylabel("Temperature $T$ (°F)")
+    ax.set_ylabel("Temperature $T$ (°C)")
     ax.set_zlabel(r"$h_w(k,T,\bar r)$", labelpad=10)
     ax.view_init(elev=22, azim=-125)
     return fig
@@ -70,6 +70,6 @@ def plot_T() -> Figure:
     ax.plot(n, [T(d) for d in range(365)], color="C3", label="Fit $T_n$")
     ax.set_xticks([0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334], months)
     ax.set_xlim(0, 364)
-    ax.set_ylabel("Temperature (°F)")
+    ax.set_ylabel("Temperature (°C)")
     ax.legend(frameon=False)
     return fig

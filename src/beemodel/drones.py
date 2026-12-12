@@ -2,24 +2,12 @@ import numpy as np
 from numpy.typing import NDArray
 
 from beemodel.adults import N_w_N_f
-from beemodel.brood import e_0
+from beemodel.brood import D, e_0
 
 # Drones
 
 S_d = 1.0
 t_d = 54
-lat = np.radians(38.5350)
-
-
-def D(n: NDArray[np.int_]) -> NDArray[np.float64]:
-    delta_n = np.arcsin(
-        0.39795 * np.cos(0.2163108 + 2 * np.arctan(0.9671396 * np.tan(0.0086 * (n % 365 - 185))))
-    )
-    D_n: NDArray[np.float64] = 24 - 24 / np.pi * np.arccos(
-        (np.sin(np.radians(0.8333)) + np.sin(lat) * np.sin(delta_n))
-        / (np.cos(lat) * np.cos(delta_n))
-    )
-    return D_n
 
 
 def Z(days: int) -> NDArray[np.float64]:

@@ -16,7 +16,7 @@ def w_n(w: list[float], w_0: float, n: int, r_n: float) -> tuple[list[float], fl
 # Foragers
 
 S_f = 1 - 1 / 7.4
-T_min = 50.0
+T_min = 10.0
 
 
 def S_f_n(n: int) -> float:
