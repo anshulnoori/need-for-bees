@@ -15,13 +15,11 @@
 
 \subsection{$h_w(k,T,r)$}
 \begin{align}
-	m_k & =\frac{1}{1+e^{-(k-k_0)/s}} \\
-	m_T & =c_0+c_1(T-65) \\
-	m_r & =e^{c_2(r-\bar r)},\qquad \bar r=\frac{1}{1+2.3} \\
-	h_w(k,T,r) & =m_k\,m_T\,m_r \\
-	\ln y_c & =\alpha+c_2r_c
+	g_T & =m_TT+b_T \stepcounter{equation}\tag*{\cite{prado2020data}\quad(\theequation)} \\
+	\ln y_c & =m_rr_c+b_r\implies g_r=\frac{y(r)}{y(\bar r)}=e^{m_r(r-\bar r)},\qquad \bar r=\frac{1}{1+2.3} \stepcounter{equation}\tag*{\cite[Fig.~2]{huang1996}, \cite[Eq.~11]{torres2015}\quad(\theequation)} \\
+	h_w(k,T,r) & =\frac{g_T\,g_r}{1+e^{-(m_kk+b_k)}} \stepcounter{equation}\tag*{\cite{prado2020data}\quad(\theequation)}
 \end{align}
-\modelcode{fitting}{9}{48}
+\modelcode{fitting}{9}{46}
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fit-h_w}
@@ -31,7 +29,7 @@
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fit-huang}
-  \caption{$c_2$ fit.}
+  \caption{$m_r$ fit.}
   \label{fig:fit-huang}
 \end{figure}
 

@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.figure import Figure
 
-from beemodel.fitting import T_d, alpha, c_2, h_w, k_d, r_bar, r_c, y_c, y_d
+from beemodel.fitting import T_d, b_r, h_w, k_d, m_r, r_bar, r_c, y_c, y_d
 from beemodel.temperature import T, T_tilde
 
 # Figures for report/figures/
@@ -61,7 +61,7 @@ def plot_huang() -> Figure:
     fig, ax = plt.subplots()
     r = np.linspace(0, 0.4, 100)
     ax.scatter(r_c, y_c, s=14, color="C0", label="Huang and Robinson, Fig. 2")
-    ax.plot(r, np.exp(alpha + c_2 * r), color="C0", label=r"$e^{\alpha+c_2 r}$")
+    ax.plot(r, np.exp(m_r * r + b_r), color="C0", label=r"$e^{m_r r+b_r}$")
     ax.set_xlabel("Share of old bees $r_c$")
     ax.set_ylabel("Share of young bees that\nstarted foraging $y_c$")
     ax.legend(frameon=False)
