@@ -36,5 +36,8 @@ r_bar = 1 / (1 + 2.3)
 
 def h_w(k: int, T: float, r: float) -> float:
     return float(
-        (beta_0 + beta_1 * T) * np.exp(beta_4 * (r - r_bar)) / (1 + np.exp(-(beta_2 + beta_3 * k)))
+        1
+        / (1 + np.exp(-(beta_2 + beta_3 * k)))
+        * (beta_0 + beta_1 * T)
+        * np.exp(beta_4 * (r - r_bar))
     )
