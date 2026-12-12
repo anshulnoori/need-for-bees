@@ -50,9 +50,9 @@ def test_fit_is_the_maximum_of_ell():
 def test_h_w_is_zero_when_young_and_levels_off_at_the_temperature_line():
     f = fitting
     assert f.h_w(0, 65, f.r_bar) < 0.001
-    k_half = int(round(-f.beta_2 / f.beta_3))
-    assert f.h_w(k_half, 65, f.r_bar) == pytest.approx((f.beta_0 + 65 * f.beta_1) / 2, rel=0.1)
-    assert f.h_w(60, 80, f.r_bar) == pytest.approx(f.beta_0 + 80 * f.beta_1, rel=1e-6)
+    k_half = int(round(-f.beta_0 / f.beta_1))
+    assert f.h_w(k_half, 65, f.r_bar) == pytest.approx((f.beta_2 + 65 * f.beta_3) / 2, rel=0.1)
+    assert f.h_w(60, 80, f.r_bar) == pytest.approx(f.beta_2 + 80 * f.beta_3, rel=1e-6)
 
 
 def test_fewer_foragers_raise_h_w_by_e_to_the_beta_4_delta_r():
