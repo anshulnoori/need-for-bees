@@ -18,8 +18,8 @@
     $t_e,\ t_l,\ t_p,\ t_d$ & Number of days spent as an egg, larva, pupa, drone \\ \hline
     $S_e,\ S_l,\ S_p,\ S_w,\ S_f,\ S_d$;\ $S_{f,i}$ & Probability that an egg, larva, pupa, worker, forager, drone survives one day; that a forager survives day $i$ \\ \hline\hline
     $h_w(k,T,r)$ & Probability that a worker of age $k$ becomes a forager on a day with mean temperature $T$ ($^\circ$F) and forager share $r$ \\ \hline
-    $g_T$;\ $g_r$ & Factors of $h_w$ for temperature and forager share \\ \hline
-    $m_k,\ b_k$;\ $m_T,\ b_T$;\ $m_r,\ b_r$ & Slope and intercept of the line in the exponent of $h_w$, in $g_T$, and in $\ln y_c$ \\ \hline
+    $\beta_0,\ \beta_1$;\ $\beta_2,\ \beta_3$;\ $\beta_4$ & Coefficients of $h_w$: intercept and slope in $T$; intercept and slope in $k$; slope in $r$ \\ \hline
+    $\beta_5$ & Intercept of $\ln y_c$ \\ \hline
     $d$;\ $k_d,\ T_d,\ y_d$ & One bee-day of Prado et al.; the bee's age, the mean temperature ($^\circ$F), and 1 if it is her first day of foraging, else 0 \\ \hline
     $r_i$;\ $\bar r$ & Share of adult bees that are foragers on day $i$; in a healthy colony \\ \hline
     $c$;\ $r_c,\ y_c$ & One colony of Huang and Robinson; its share of old bees, and the share of its young bees that started foraging \\ \hline\hline
@@ -45,9 +45,9 @@
     latitude in $D_i$ & $38.5350^\circ$ (Davis 2 WSW Exp Farm) & \cite{noaa2021normals} \\ \hline
     $Z_i$ & 0.284, 0.797, 0.0006 & \cite{degrandi1989} \\ \hline\hline
     $T_{\min}$ & $50\,^\circ$F & \cite{vincze2024, becsi2021} \\ \hline\hline
-    $m_k,\ b_k$ & 0.4644 per d, $-6.417$ & fitted to \cite{prado2020data} \\ \hline
-    $m_T,\ b_T$ & 0.001864 per $^\circ$F, $-0.0338$ & fitted to \cite{prado2020data} \\ \hline
-    $m_r,\ b_r$ & $-7.07$, $-0.512$ & fitted to \cite[Fig.~2]{huang1996} \\ \hline
+    $\beta_0,\ \beta_1$ & $-0.0338$, 0.001864 per $^\circ$F & fitted to \cite{prado2020data} \\ \hline
+    $\beta_2,\ \beta_3$ & $-6.417$, 0.4644 per d & fitted to \cite{prado2020data} \\ \hline
+    $\beta_4,\ \beta_5$ & $-7.07$, $-0.512$ & fitted to \cite[Fig.~2]{huang1996} \\ \hline
     $\bar r$ & $1/(1+2.3)\approx0.303$ & \cite[Eq.~11]{torres2015} \\ \hline
   \end{tabular}
   \caption{Parameter values.}

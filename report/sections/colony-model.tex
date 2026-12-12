@@ -15,11 +15,10 @@
 
 \subsection{$h_w(k,T,r)$}
 \begin{align}
-	g_T & =m_TT+b_T \stepcounter{equation}\tag*{\cite{prado2020data}\quad(\theequation)} \\
-	\ln y_c & =m_rr_c+b_r\implies g_r=\frac{y(r)}{y(\bar r)}=e^{m_r(r-\bar r)},\qquad \bar r=\frac{1}{1+2.3} \stepcounter{equation}\tag*{\cite[Fig.~2]{huang1996}, \cite[Eq.~11]{torres2015}\quad(\theequation)} \\
-	h_w(k,T,r) & =\frac{g_T\,g_r}{1+e^{-(m_kk+b_k)}} \stepcounter{equation}\tag*{\cite{prado2020data}\quad(\theequation)}
+	h_w(k,T,r) & =\frac{(\beta_0+\beta_1T)\,e^{\beta_4(r-\bar r)}}{1+e^{-(\beta_2+\beta_3k)}} \stepcounter{equation}\tag*{\cite{prado2020data}\quad(\theequation)} \\
+	\ln y_c & =\beta_5+\beta_4r_c\implies\frac{y(r)}{y(\bar r)}=e^{\beta_4(r-\bar r)},\qquad \bar r=\frac{1}{1+2.3} \stepcounter{equation}\tag*{\cite[Fig.~2]{huang1996}, \cite[Eq.~11]{torres2015}\quad(\theequation)}
 \end{align}
-\modelcode{fitting}{9}{46}
+\modelcode{fitting}{9}{40}
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fit-h_w}
@@ -29,7 +28,7 @@
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fit-huang}
-  \caption{$m_r$ fit.}
+  \caption{$\beta_4$ fit.}
   \label{fig:fit-huang}
 \end{figure}
 

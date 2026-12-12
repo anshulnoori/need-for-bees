@@ -36,10 +36,10 @@ def test_first_workers_emerge_on_day_20():
 
 def test_fit_is_the_maximum_of_ell():
     # 1,621 of Prado et al.'s 56,661 bee-days are foraging starts. Moving any of
-    # m_k, b_k, m_T, b_T by 1% in either direction lowers ell.
+    # beta_0, beta_1, beta_2, beta_3 by 1% in either direction lowers ell.
     f = fitting
     assert f.y_d.sum() == 1_621 and len(f.y_d) == 56_661
-    p = np.array([f.m_k, f.b_k, f.m_T, f.b_T])
+    p = np.array([f.beta_0, f.beta_1, f.beta_2, f.beta_3])
     for n in range(4):
         for step in (0.99, 1.01):
             moved = p.copy()
@@ -47,18 +47,19 @@ def test_fit_is_the_maximum_of_ell():
             assert f.ell(moved) < f.ell(p)
 
 
-def test_h_w_is_zero_when_young_and_levels_off_at_g_T():
+def test_h_w_is_zero_when_young_and_levels_off_at_the_temperature_line():
     f = fitting
     assert f.h_w(0, 65, f.r_bar) < 0.001
-    assert f.h_w(int(round(-f.b_k / f.m_k)), 65, f.r_bar) == pytest.approx(f.g_T(65) / 2, rel=0.1)
-    assert f.h_w(60, 80, f.r_bar) == pytest.approx(80 * f.m_T + f.b_T, rel=1e-6)
+    k_half = int(round(-f.beta_2 / f.beta_3))
+    assert f.h_w(k_half, 65, f.r_bar) == pytest.approx((f.beta_0 + 65 * f.beta_1) / 2, rel=0.1)
+    assert f.h_w(60, 80, f.r_bar) == pytest.approx(f.beta_0 + 80 * f.beta_1, rel=1e-6)
 
 
-def test_fewer_foragers_raise_h_w_by_e_to_the_m_r_delta_r():
-    # m_r = -7.07: dropping r by 0.1 below normal multiplies h_w by e^0.707, about 2.03.
+def test_fewer_foragers_raise_h_w_by_e_to_the_beta_4_delta_r():
+    # beta_4 = -7.07: dropping r by 0.1 below normal multiplies h_w by e^0.707, about 2.03.
     # At Davis's warmest T_i with no foragers, h_w is still below 1.
     f = fitting
-    assert f.m_r == pytest.approx(-7.07, abs=0.01)
+    assert f.beta_4 == pytest.approx(-7.07, abs=0.01)
     ratio = f.h_w(30, 70, f.r_bar - 0.1) / f.h_w(30, 70, f.r_bar)
     assert ratio == pytest.approx(np.exp(0.1 * 7.067), rel=1e-3)
     assert f.h_w(60, max(temperature.T(i) for i in range(365)), 0.0) < 1
