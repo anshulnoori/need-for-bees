@@ -45,4 +45,4 @@ def m_r(r: float) -> float:
 
 
 def h_w(k: int, T: float, r: float) -> float:
-    return min(1.0, m_k(k) * m_T(T) * m_r(r))
+    return m_k(k) * m_T(T) * m_r(r)

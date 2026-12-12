@@ -56,12 +56,12 @@ def test_h_w_is_zero_when_young_and_levels_off_at_the_ceiling():
 
 def test_fewer_foragers_raise_h_w_by_e_to_the_c_2_delta_r():
     # c_2 = -7.07: dropping r by 0.1 below normal multiplies h_w by e^0.707, about 2.03.
-    # A product above 1 is capped at 1.
+    # At Davis's warmest T_i with no foragers, h_w is still below 1.
     f = fitting
     assert f.c_2 == pytest.approx(-7.07, abs=0.01)
     ratio = f.h_w(30, 70, f.r_bar - 0.1) / f.h_w(30, 70, f.r_bar)
     assert ratio == pytest.approx(np.exp(0.1 * 7.067), rel=1e-3)
-    assert f.h_w(30, 70, -10.0) == 1.0
+    assert f.h_w(60, max(temperature.T(i) for i in range(365)), 0.0) < 1
 
 
 def test_each_worker_age_class_splits_into_stayers_and_new_foragers(monkeypatch):
