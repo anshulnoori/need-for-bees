@@ -51,7 +51,7 @@
 \section{Eggs}
 \begin{align}
 	e_{k,i} & =S_e\,e_{k-1,i-1}=\cdots=\boxed{e_{0,i-k}\,S_e^{k}},\qquad 0\le k\le t_e-1,\qquad e_{0,i}=E_i \\
-	P_{e,i} & =\sum_{k=0}^{t_e-1}e_{k,i}=\sum_{k=0}^{t_e-1}e_{0,i-k}\,S_e^{k} \\
+	N_{e,i} & =\sum_{k=0}^{t_e-1}e_{k,i}=\sum_{k=0}^{t_e-1}e_{0,i-k}\,S_e^{k} \\
 	l_{0,i} & =S_e\,e_{t_e-1,i-1}=e_{0,i-t_e}\,S_e^{t_e}
 \end{align}
 \modelcode{brood}{4}{33}
@@ -59,7 +59,7 @@
 \section{Larvae}
 \begin{align}
 	l_{k,i} & =S_l\,l_{k-1,i-1}=\cdots=\boxed{l_{0,i-k}\,S_l^{k}},\qquad 0\le k\le t_l-1 \\
-	P_{l,i} & =\sum_{k=0}^{t_l-1}l_{k,i}=\sum_{k=0}^{t_l-1}l_{0,i-k}\,S_l^{k} \\
+	N_{l,i} & =\sum_{k=0}^{t_l-1}l_{k,i}=\sum_{k=0}^{t_l-1}l_{0,i-k}\,S_l^{k} \\
 	p_{0,i} & =S_l\,l_{t_l-1,i-1}=l_{0,i-t_l}\,S_l^{t_l}
 \end{align}
 \modelcode{brood}{36}{47}
@@ -67,16 +67,16 @@
 \section{Pupae}
 \begin{align}
 	p_{k,i} & =S_p\,p_{k-1,i-1}=\cdots=\boxed{p_{0,i-k}\,S_p^{k}},\qquad 0\le k\le t_p-1 \\
-	P_{p,i} & =\sum_{k=0}^{t_p-1}p_{k,i}=\sum_{k=0}^{t_p-1}p_{0,i-k}\,S_p^{k} \\
+	N_{p,i} & =\sum_{k=0}^{t_p-1}p_{k,i}=\sum_{k=0}^{t_p-1}p_{0,i-k}\,S_p^{k} \\
 	w_{0,i} & =S_p\,p_{t_p-1,i-1}=p_{0,i-t_p}\,S_p^{t_p}
 \end{align}
 \modelcode{brood}{50}{61}
 
 \section{Workers}
 \begin{align}
-	r_i & =\frac{P_{f,i-1}}{P_{w,i-1}+P_{f,i-1}} \\
+	r_i & =\frac{N_{f,i-1}}{N_{w,i-1}+N_{f,i-1}} \\
 	w_{k,i} & =S_w\bigl(1-h_w(k,T_i,r_i)\bigr)\,w_{k-1,i-1} \\
-	P_{w,i} & =\sum_{k\ge0}w_{k,i} \\
+	N_{w,i} & =\sum_{k\ge0}w_{k,i} \\
 	f_{0,i} & =\sum_{k\ge1}S_w\,h_w(k,T_i,r_i)\,w_{k-1,i-1}
 \end{align}
 \modelcode{adults}{5}{13}
@@ -85,7 +85,7 @@
 \begin{align}
 	S_{f,i} & =\begin{cases}S_f & T_i\ge T_{\min}\\ S_w & T_i<T_{\min}\end{cases} \\
 	f_{k,i} & =S_{f,i}\,f_{k-1,i-1}=S_{f,i}S_{f,i-1}\,f_{k-2,i-2}=\cdots=\boxed{f_{0,i-k}\prod_{m=0}^{k-1}S_{f,i-m}} \\
-	P_{f,i} & =\sum_{k\ge0}f_{k,i}
+	N_{f,i} & =\sum_{k\ge0}f_{k,i}
 \end{align}
 \modelcode{adults}{16}{44}
 
@@ -94,8 +94,8 @@
 	\delta_i & =\arcsin\Bigl(0.39795\cos\Bigl(0.2163108 \nonumber \\
 	& \qquad+2\arctan\bigl(0.9671396\tan\bigl(0.0086\,((i\bmod365)-185)\bigr)\bigr)\Bigr)\Bigr) \\
 	D_i & =24-\frac{24}{\pi}\arccos\frac{\sin0.8333^\circ+\sin38.5350^\circ\sin\delta_i}{\cos38.5350^\circ\cos\delta_i} \\
-	Z_i & =0.284\log_{10}\max(1,\ 0.1\,D_i)\cdot0.797\log_{10}\max(1,\ 0.0006\,P_{f,i-1}) \\
+	Z_i & =0.284\log_{10}\max(1,\ 0.1\,D_i)\cdot0.797\log_{10}\max(1,\ 0.0006\,N_{f,i-1}) \\
 	d_{k,i} & =S_d\,d_{k-1,i-1}=\cdots=\boxed{d_{0,i-k}\,S_d^{k}},\qquad 0\le k\le t_d-1,\qquad d_{0,i}=\frac{Z_i}{1-Z_i}E_i \\
-	P_{d,i} & =\sum_{k=0}^{t_d-1}d_{k,i}=\sum_{k=0}^{t_d-1}d_{0,i-k}\,S_d^{k}
+	N_{d,i} & =\sum_{k=0}^{t_d-1}d_{k,i}=\sum_{k=0}^{t_d-1}d_{0,i-k}\,S_d^{k}
 \end{align}
 \modelcode{drones}{7}{42}

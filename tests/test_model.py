@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from beemodel import adults, brood, drones, fitting, temperature
-from beemodel.brood import E, P_e, P_l, P_p
+from beemodel.brood import E, N_e, N_l, N_p
 
 
 def step_buckets(days):
@@ -22,7 +22,7 @@ def step_buckets(days):
 
 def test_convolutions_match_day_by_day_steps():
     steps = step_buckets(120)
-    for x, got in enumerate((P_e(120), P_l(120), P_p(120), brood.w_0(120))):
+    for x, got in enumerate((N_e(120), N_l(120), N_p(120), brood.w_0(120))):
         assert got == pytest.approx([t[x] for t in steps])
 
 
@@ -88,11 +88,11 @@ def test_full_forager_bucket_is_a_geometric_sum(monkeypatch):
 
 def test_drone_eggs_add_drones_without_changing_worker_eggs(monkeypatch):
     # d_0 = 0.25 * 1500 drone eggs a day, S_d = 1, t_d = 54:
-    # P_d = 0.25 * 1500 * 54 = 20,250, and the worker egg bucket is unchanged.
-    P_e_before = P_e(101)
+    # N_d = 0.25 * 1500 * 54 = 20,250, and the worker egg bucket is unchanged.
+    N_e_before = N_e(101)
     monkeypatch.setattr(drones, "d_0", lambda days: np.full(days, 0.25 * 1500))
-    assert drones.P_d(100)[99] == pytest.approx(20_250)
-    assert P_e(101) == pytest.approx(P_e_before)
+    assert drones.N_d(100)[99] == pytest.approx(20_250)
+    assert N_e(101) == pytest.approx(N_e_before)
 
 
 def test_day_length_matches_almanac_at_davis():

@@ -1,7 +1,7 @@
 import numpy as np
 from numpy.typing import NDArray
 
-from beemodel.adults import P_w_P_f
+from beemodel.adults import N_w_N_f
 from beemodel.brood import e_0
 
 # Drones
@@ -23,12 +23,12 @@ def D(i: NDArray[np.int_]) -> NDArray[np.float64]:
 
 
 def Z(days: int) -> NDArray[np.float64]:
-    P_f = np.r_[0.0, P_w_P_f(days)[1][:-1]]
+    N_f = np.r_[0.0, N_w_N_f(days)[1][:-1]]
     Z_i: NDArray[np.float64] = (
         0.284
         * np.log10(np.maximum(1, 0.1 * D(np.arange(days))))
         * 0.797
-        * np.log10(np.maximum(1, 0.0006 * P_f))
+        * np.log10(np.maximum(1, 0.0006 * N_f))
     )
     return Z_i
 
@@ -38,5 +38,5 @@ def d_0(days: int) -> NDArray[np.float64]:
     return Z_i / (1 - Z_i) * e_0(days)
 
 
-def P_d(days: int) -> NDArray[np.float64]:
+def N_d(days: int) -> NDArray[np.float64]:
     return np.convolve(d_0(days), S_d ** np.arange(t_d))[:days]

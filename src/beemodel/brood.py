@@ -25,7 +25,7 @@ def e_0(days: int) -> NDArray[np.float64]:
     return np.array([E(i) for i in range(days)])
 
 
-def P_e(days: int) -> NDArray[np.float64]:
+def N_e(days: int) -> NDArray[np.float64]:
     return np.convolve(e_0(days), S_e ** np.arange(t_e))[:days]
 
 
@@ -39,7 +39,7 @@ S_l = 0.99
 t_l = 5
 
 
-def P_l(days: int) -> NDArray[np.float64]:
+def N_l(days: int) -> NDArray[np.float64]:
     return np.convolve(l_0(days), S_l ** np.arange(t_l))[:days]
 
 
@@ -53,7 +53,7 @@ S_p = 0.999
 t_p = 12
 
 
-def P_p(days: int) -> NDArray[np.float64]:
+def N_p(days: int) -> NDArray[np.float64]:
     return np.convolve(p_0(days), S_p ** np.arange(t_p))[:days]
 
 

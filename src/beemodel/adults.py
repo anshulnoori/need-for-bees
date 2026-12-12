@@ -30,16 +30,16 @@ def f_i(f: list[float], f_0: float, i: int) -> list[float]:
 # Workers and foragers, day by day
 
 
-def P_w_P_f(days: int) -> tuple[list[float], list[float]]:
+def N_w_N_f(days: int) -> tuple[list[float], list[float]]:
     w: list[float] = []
     f: list[float] = []
-    P_w: list[float] = []
-    P_f: list[float] = []
+    N_w: list[float] = []
+    N_f: list[float] = []
     w_0s = w_0(days)
     for i in range(days):
         r_i = sum(f) / (sum(w) + sum(f)) if sum(w) + sum(f) > 0 else r_bar
         w, f_0 = w_i(w, float(w_0s[i]), i, r_i)
         f = f_i(f, f_0, i)
-        P_w.append(sum(w))
-        P_f.append(sum(f))
-    return P_w, P_f
+        N_w.append(sum(w))
+        N_f.append(sum(f))
+    return N_w, N_f

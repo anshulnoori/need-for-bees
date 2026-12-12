@@ -48,9 +48,9 @@ explanation in between.
 6. No extra variables. What leaves a bucket is age class 0 of the next bucket
    (for example $l_{0,i}$), not a new name.
 7. Code only the equations the model uses. Name functions after the math symbols
-   (`P_e` for $P_{e,i}$).
+   (`N_e` for $N_{e,i}$).
 8. Notation: day $i$; age class $k$; $e_{k,i}, l_{k,i}, \dots$ for age classes;
-   $P_{e,i}, P_{l,i}, \dots$ for bucket totals; $S_e, S_l, \dots$ for daily survival;
+   $N_{e,i}, N_{l,i}, \dots$ for bucket totals; $S_e, S_l, \dots$ for daily survival;
    $t_e, t_l, \dots$ for days in a stage. Use "bucket" for a stage and "age class"
    for $e_{k,i}$. Nothing is laid before day 0.
 9. Every value needs a published source the students choose.
