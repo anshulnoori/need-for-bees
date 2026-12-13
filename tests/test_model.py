@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from beemodel import adults, brood, config, drones, fitting, hives, weather
+from beemodel import adults, brood, config, drones, fitting, hives, start, weather
 from beemodel.brood import E, N_e, N_l, N_p
 
 
@@ -10,13 +10,14 @@ def step_buckets(days):
     buckets = [(config.S_e, config.t_e), (config.S_l, config.t_l), (config.S_p, config.t_p)]
     ages = [[0.0] * t for _, t in buckets]
     totals = []
-    for n in range(days):
+    for n in range(-sum(t for _, t in buckets), days):
         new = E(n)
         for b, (S, _) in enumerate(buckets):
             old = ages[b]
             ages[b] = [new] + [S * x for x in old[:-1]]
             new = S * old[-1]
-        totals.append((*(sum(a) for a in ages), new))
+        if n >= 0:
+            totals.append((*(sum(a) for a in ages), new))
     return totals
 
 
@@ -28,7 +29,8 @@ def test_convolutions_match_day_by_day_steps():
 
 def test_first_workers_emerge_on_day_20():
     # 3 + 5 + 12 = 20 days: E_n S_e^3 S_l^5 S_p^12 eggs laid on day n become workers on day n + 20.
-    assert E(-1) == 0
+    # Before day 0 the queen lays what E_n gives for the same date a year earlier.
+    assert E(-1) == E(364)
     w_0 = brood.w_0(130)
     assert w_0[19] == 0
     assert w_0[120] == pytest.approx(E(100) * 0.97**3 * 0.99**5 * 0.999**12)
@@ -175,3 +177,51 @@ def test_changing_config_changes_the_model_without_reloading(monkeypatch):
     assert weather.T(0) == weather.T(196)
     monkeypatch.setattr(config, "A_0", 40.0)
     assert hives.N_h([4200.0] * 400, 40, 68) == 21
+
+
+def test_total_mode_splits_adults_by_r_bar_and_starts_brood_from_E(monkeypatch):
+    # 12,500 adults: 30.3% foragers, the rest workers, no drones.
+    N_w, N_f = adults.N_w_N_f(1)
+    assert N_w[0] == pytest.approx((1 - config.r_bar) * 12_500)
+    assert N_f[0] == pytest.approx(config.r_bar * 12_500)
+    assert drones.N_d(1)[0] == 0
+    # Laying 1000 a day forever gives the steady state 1000 (1 + S_e + S_e^2) eggs on day 0.
+    monkeypatch.setattr(brood, "E", lambda n: 1000.0)
+    assert brood.N_e(1)[0] == pytest.approx(1000 * (1 + 0.97 + 0.97**2))
+    monkeypatch.setattr(config, "N_a_0", 20_000.0)
+    assert adults.N_w_N_f(1)[1][0] == pytest.approx(config.r_bar * 20_000)
+
+
+def test_K_stops_at_the_last_age_class_with_at_least_one_bee():
+    for N, S in ((8_712.0, config.S_w), (3_788.0, config.S_f)):
+        K = start.K(N, S)
+        assert N * (1 - S) * S ** (K - 1) >= 1 > N * (1 - S) * S**K
+        assert start.x_k_0(N, S, K).sum() == pytest.approx(N)
+        assert start.x_k_0(N, S, K)[1] / start.x_k_0(N, S, K)[0] == pytest.approx(S)
+
+
+def test_manual_mode_sets_every_bucket_on_day_0_and_ages_it_after(monkeypatch):
+    values = {"N_e_0": 300.0, "N_l_0": 500.0, "N_p_0": 1200.0}
+    values |= {"N_w_0": 8000.0, "N_f_0": 3000.0, "N_d_0": 540.0}
+    monkeypatch.setattr(config, "manual", True)
+    for name, value in values.items():
+        monkeypatch.setattr(config, name, value)
+    N_w, N_f = adults.N_w_N_f(2)
+    assert (brood.N_e(2)[0], brood.N_l(2)[0], brood.N_p(2)[0]) == pytest.approx((300, 500, 1200))
+    assert (N_w[0], N_f[0], drones.N_d(2)[0]) == pytest.approx((8000, 3000, 540))
+    # Day 1: new eggs E_1, plus day-0 eggs of ages 0 and 1 that survive one more day.
+    e_k_0 = start.x_k_0(300, 0.97, 3)
+    assert brood.N_e(2)[1] == pytest.approx(E(1) + 0.97 * (e_k_0[0] + e_k_0[1]))
+    # Day 1: the oldest pupae emerge as w_0,1 = S_p p_11,0.
+    p_k_0 = start.x_k_0(1200, 0.999, 12)
+    assert brood.w_0(2)[1] == pytest.approx(0.999 * p_k_0[11])
+    # Drones: S_d = 1, so all 540 are still there on day 1, minus the 10 of age 53;
+    # Z_1 = 0, so no new drone eggs.
+    assert drones.N_d(2)[1] == pytest.approx(540 - 540 / 54)
+
+
+def test_drone_eggs_on_day_n_use_Z_n_and_E_n():
+    # d_0 starts on day -(t_d - 1); day 150 is entry t_d - 1 + 150.
+    Z_n = drones.Z(200)[150]
+    assert Z_n > 0
+    assert drones.d_0(200)[config.t_d - 1 + 150] == pytest.approx(Z_n / (1 - Z_n) * E(150))

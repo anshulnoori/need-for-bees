@@ -26,7 +26,8 @@ We are building the model one section at a time: math first, then code.
 | Drones | `drones.py` | done |
 | Hives for a 20-acre field (almond worked example) | `hives.py` | done; foragers passed in |
 | Report figures | `plotting.py` | fitted curves |
-| Parameters (site, crop, survival, stage lengths) | `config.py` | done; colony on day 0 still to add |
+| Parameters (site, crop, day-0 colony, survival, stage lengths) | `config.py` | done |
+| Colony on day 0 (bucket totals spread over ages) | `start.py` | done |
 
 Still to do: the egg-laying rate, the sensitivity analysis, the
 infographic, and testing the model against measured colonies.

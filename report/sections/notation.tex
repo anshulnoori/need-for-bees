@@ -11,7 +11,10 @@
     $n$ & Day \\ \hline
     $k$ & Age class: days spent in the current bucket \\ \hline\hline
     $e_{k,n},\ l_{k,n},\ p_{k,n},\ w_{k,n},\ f_{k,n},\ d_{k,n}$ & Number of eggs, larvae, pupae, workers, foragers, drones in age class $k$ on day $n$ \\ \hline
-    $N_{e,n},\ N_{l,n},\ N_{p,n},\ N_{w,n},\ N_{f,n},\ N_{d,n}$ & Total number of eggs, larvae, pupae, workers, foragers, drones on day $n$ \\ \hline\hline
+    $N_{e,n},\ N_{l,n},\ N_{p,n},\ N_{w,n},\ N_{f,n},\ N_{d,n}$ & Total number of eggs, larvae, pupae, workers, foragers, drones on day $n$ \\ \hline
+    $x$ & Any bucket: $e,\ l,\ p,\ w,\ f,\ d$ \\ \hline
+    $N_{a,0}$ & Number of adult bees on day 0 \\ \hline
+    $K_w,\ K_f$ & Number of worker, forager age classes on day 0 \\ \hline\hline
     $E_n$ & Number of worker (fertilized) eggs the queen lays on day $n$ \\ \hline
     $Z_n$ & Share of all eggs laid on day $n$ that are unfertilized \\ \hline
     $D_n$;\ $\delta_n$ & Hours from sunrise to sunset on day $n$; the sun's declination on day $n$ \\ \hline\hline
@@ -61,6 +64,7 @@
     $v$ (almond) & 10 per min $\times$ 240 min $=2400$ & \cite{traynor} \\ \hline
     $\rho,\ q$ (almond) & $2\times10^6$ per acre, 2 & \cite{traynor} \\ \hline
     $A_0$ & 20 acres & problem statement \\ \hline
+    $N_{a,0}$ & 12,500 (middle of 10,000--15,000 in January) & \cite{sagili2011} \\ \hline
   \end{tabular}
   \caption{Parameter values.}
   \label{tab:values}

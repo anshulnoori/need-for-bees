@@ -56,7 +56,20 @@
 	E_n & =2000\cdot\min\bigl(1,\ \max(0,\ -0.0006\,T_n^2+0.05\,T_n+0.021)\bigr) \nonumber \\
 	& \qquad\cdot\min\bigl(1,\ \max(0,\ 7.889\log_{10}(0.1\,(D_n+0.3)))\bigr)
 \end{align}
-\modelcode{brood}{7}{29}
+\modelcode{brood}{7}{27}
+
+\section{Day 0}
+\begin{align}
+	N_{w,0} & =(1-\bar r)\,N_{a,0},\qquad N_{f,0}=\bar r\,N_{a,0},\qquad N_{d,0}=0 \\
+	e_{0,n} & =E_n,\qquad n\le0
+\end{align}
+\begin{align}
+	x_{k,0} & =\frac{N_{x,0}\,S_x^{k}}{\sum_{j=0}^{t_x-1}S_x^{j}},\qquad 0\le k\le t_x-1,\qquad t_w=K_w,\quad t_f=K_f \\
+	K_x & =\left\lfloor\frac{\ln\max\bigl(1,\ N_{x,0}(1-S_x)\bigr)}{-\ln S_x}\right\rfloor+1,\qquad x\in\{w,f\} \\
+	e_{0,-k} & =\frac{e_{k,0}}{S_e^{k}},\qquad e_{0,-(t_e+k)}=\frac{l_{k,0}}{S_e^{t_e}S_l^{k}} \\
+	e_{0,-(t_e+t_l+k)} & =\frac{p_{k,0}}{S_e^{t_e}S_l^{t_l}S_p^{k}},\qquad d_{0,-k}=\frac{d_{k,0}}{S_d^{k}}
+\end{align}
+\modelcode{start}{8}{63}
 
 \section{Eggs}
 \begin{align}
@@ -64,7 +77,7 @@
 	N_{e,n} & =\sum_{k=0}^{t_e-1}e_{k,n}=\sum_{k=0}^{t_e-1}e_{0,n-k}\,S_e^{k} \\
 	l_{0,n} & =S_e\,e_{t_e-1,n-1}=e_{0,n-t_e}\,S_e^{t_e}
 \end{align}
-\modelcode{brood}{32}{44}
+\modelcode{brood}{30}{46}
 
 \section{Larvae}
 \begin{align}
@@ -72,7 +85,7 @@
 	N_{l,n} & =\sum_{k=0}^{t_l-1}l_{k,n}=\sum_{k=0}^{t_l-1}l_{0,n-k}\,S_l^{k} \\
 	p_{0,n} & =S_l\,l_{t_l-1,n-1}=l_{0,n-t_l}\,S_l^{t_l}
 \end{align}
-\modelcode{brood}{47}{55}
+\modelcode{brood}{49}{59}
 
 \section{Pupae}
 \begin{align}
@@ -80,7 +93,7 @@
 	N_{p,n} & =\sum_{k=0}^{t_p-1}p_{k,n}=\sum_{k=0}^{t_p-1}p_{0,n-k}\,S_p^{k} \\
 	w_{0,n} & =S_p\,p_{t_p-1,n-1}=p_{0,n-t_p}\,S_p^{t_p}
 \end{align}
-\modelcode{brood}{58}{66}
+\modelcode{brood}{62}{72}
 
 \section{Workers}
 \begin{align}
@@ -105,4 +118,4 @@
 	d_{k,n} & =S_d\,d_{k-1,n-1}=\cdots=\boxed{d_{0,n-k}\,S_d^{k}},\qquad 0\le k\le t_d-1,\qquad d_{0,n}=\frac{Z_n}{1-Z_n}E_n \\
 	N_{d,n} & =\sum_{k=0}^{t_d-1}d_{k,n}=\sum_{k=0}^{t_d-1}d_{0,n-k}\,S_d^{k}
 \end{align}
-\modelcode{drones}{8}{28}
+\modelcode{drones}{8}{30}

@@ -1,7 +1,7 @@
 import numpy as np
 from numpy.typing import NDArray
 
-from beemodel import config
+from beemodel import config, start
 from beemodel.adults import N_w_N_f
 from beemodel.brood import D, e_0
 
@@ -20,9 +20,11 @@ def Z(days: int) -> NDArray[np.float64]:
 
 
 def d_0(days: int) -> NDArray[np.float64]:
-    Z_n = Z(days)
-    return Z_n / (1 - Z_n) * e_0(days)
+    Z_n = Z(days)[1:]
+    x = e_0(days)
+    return np.concatenate([start.d_0_before(), Z_n / (1 - Z_n) * x[x.size - days + 1 :]])
 
 
 def N_d(days: int) -> NDArray[np.float64]:
-    return np.convolve(d_0(days), config.S_d ** np.arange(config.t_d))[:days]
+    x = d_0(days)
+    return np.convolve(x, config.S_d ** np.arange(config.t_d))[: x.size][-days:]

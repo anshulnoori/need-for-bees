@@ -15,6 +15,17 @@ rho = 2e6  # flowers per acre
 q = 2.0  # visits each flower needs per day
 A_0 = 20.0  # field area (acres)
 
+# Colony on day 0
+
+manual = False  # False: set N_a_0 only; True: set every N_x_0 below
+N_a_0 = 12500.0  # adults on day 0 when manual is False
+N_e_0 = 0.0  # eggs on day 0 when manual is True
+N_l_0 = 0.0  # larvae on day 0 when manual is True
+N_p_0 = 0.0  # pupae on day 0 when manual is True
+N_w_0 = 0.0  # workers on day 0 when manual is True
+N_f_0 = 0.0  # foragers on day 0 when manual is True
+N_d_0 = 0.0  # drones on day 0 when manual is True
+
 # Weather fit
 
 H = 3  # number of waves in the Fourier fit of T_n

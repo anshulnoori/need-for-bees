@@ -1,4 +1,4 @@
-from beemodel import config
+from beemodel import config, start
 from beemodel.brood import w_0
 from beemodel.fitting import h_w
 from beemodel.weather import R, T
@@ -27,12 +27,12 @@ def f_n(f: list[float], f_0: float, n: int) -> list[float]:
 
 
 def N_w_N_f(days: int) -> tuple[list[float], list[float]]:
-    w: list[float] = []
-    f: list[float] = []
-    N_w: list[float] = []
-    N_f: list[float] = []
+    w = start.w_k_0()
+    f = start.f_k_0()
+    N_w = [sum(w)]
+    N_f = [sum(f)]
     w_0s = w_0(days)
-    for n in range(days):
+    for n in range(1, days):
         r_n = sum(f) / (sum(w) + sum(f)) if sum(w) + sum(f) > 0 else config.r_bar
         w, f_0 = w_n(w, float(w_0s[n]), n, r_n)
         f = f_n(f, f_0, n)

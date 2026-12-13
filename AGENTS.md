@@ -52,17 +52,18 @@ explanation in between.
 8. Notation: day $n$; age class $k$; $e_{k,n}, l_{k,n}, \dots$ for age classes;
    $N_{e,n}, N_{l,n}, \dots$ for bucket totals; $S_e, S_l, \dots$ for daily survival;
    $t_e, t_l, \dots$ for days in a stage. Use "bucket" for a stage and "age class"
-   for $e_{k,n}$. Nothing is laid before day 0.
+   for $e_{k,n}$. Bees present on day 0 are back-dated to the day they were laid
+   (`start.py`).
 9. Every value needs a published source the students choose.
 
 ## Writing the code
 
 1. Code lives in `src/beemodel/`, one module per part of the model: `fitting.py`,
-   `weather.py`, `brood.py`, `adults.py`, `drones.py`, `hives.py`, and `plotting.py`
-   for the report figures. Every parameter lives in `config.py`: site and crop first,
-   then the colony on day 0 and other starting values, then the constants that tune the
-   model, in sections by module. Modules read `config.x` so a sensitivity run can change
-   a value and call the model again.
+   `weather.py`, `brood.py`, `adults.py`, `drones.py`, `hives.py`, `start.py`, and
+   `plotting.py` for the report figures. Every parameter lives in `config.py`: site and
+   crop first, then the colony on day 0 and other starting values, then the constants
+   that tune the model, in sections by module. Modules read `config.x` so a sensitivity
+   run can change a value and call the model again.
 2. Full type hints, checked with `mypy --strict`. Use `int` and `float` directly, no
    type aliases, no `Final`.
 3. Use NumPy; write buckets as convolutions, not recursion.
