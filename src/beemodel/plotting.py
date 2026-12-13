@@ -5,7 +5,7 @@ import numpy as np
 from matplotlib.figure import Figure
 
 from beemodel.fitting import T_d, beta_4, beta_5, h_w, k_d, r_bar, r_c, y_c, y_d
-from beemodel.temperature import T, T_tilde
+from beemodel.weather import T, T_tilde
 
 # Figures for report/figures/
 

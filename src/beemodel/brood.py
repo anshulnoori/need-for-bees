@@ -1,7 +1,7 @@
 import numpy as np
 from numpy.typing import NDArray
 
-from beemodel.temperature import T
+from beemodel.weather import T
 
 # Egg-laying rate
 

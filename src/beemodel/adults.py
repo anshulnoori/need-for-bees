@@ -1,6 +1,6 @@
 from beemodel.brood import w_0
 from beemodel.fitting import h_w, r_bar
-from beemodel.temperature import T
+from beemodel.weather import R, T
 
 # Workers
 
@@ -20,7 +20,7 @@ T_min = 10.0
 
 
 def S_f_n(n: int) -> float:
-    return S_f if T(n) >= T_min else S_w
+    return (1 - R(n)) * S_f + R(n) * S_w if T(n) >= T_min else S_w
 
 
 def f_n(f: list[float], f_0: float, n: int) -> list[float]:

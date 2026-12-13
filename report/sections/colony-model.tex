@@ -40,7 +40,7 @@
 	b_m=-\frac{2\operatorname{Im}X_m}{365}=\frac{2}{365}\sum_{n=0}^{364}\tilde T_n\sin\frac{2\pi m n}{365} \\
 	T_n & =\frac{a_0}{2}+\sum_{m=1}^{H}\left(a_m\cos\frac{2\pi m n}{365}+b_m\sin\frac{2\pi m n}{365}\right)
 \end{align}
-\modelcode{temperature}{8}{32}
+\modelcode{weather}{8}{32}
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fit-T}
@@ -93,7 +93,7 @@
 
 \section{Foragers}
 \begin{align}
-	S_{f,n} & =\begin{cases}S_f & T_n\ge T_{\min}\\ S_w & T_n<T_{\min}\end{cases} \\
+	S_{f,n} & =\begin{cases}(1-R_n)\,S_f+R_n\,S_w & T_n\ge T_{\min}\\ S_w & T_n<T_{\min}\end{cases} \\
 	f_{k,n} & =S_{f,n}\,f_{k-1,n-1}=S_{f,n}S_{f,n-1}\,f_{k-2,n-2}=\cdots=\boxed{f_{0,n-k}\prod_{j=0}^{k-1}S_{f,n-j}} \\
 	N_{f,n} & =\sum_{k\ge0}f_{k,n}
 \end{align}

@@ -30,3 +30,17 @@ def T(n: int) -> float:
             for m in range(1, H + 1)
         )
     )
+
+
+# Rain probability, NOAA daily normals (>= 0.10 in, -9999 as 0)
+
+with open(data / "USC00042294.csv") as file:
+    R_n: list[float] = [
+        max(0.0, float(r["DLY-PRCP-PCTALL-GE010HI"])) / 100
+        for r in csv.DictReader(file)
+        if r["DATE"] != "02-29"
+    ]
+
+
+def R(n: int) -> float:
+    return R_n[n % 365]

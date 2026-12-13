@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from beemodel import adults, brood, drones, fitting, temperature
+from beemodel import adults, brood, drones, fitting, weather
 from beemodel.brood import E, N_e, N_l, N_p
 
 
@@ -62,7 +62,7 @@ def test_fewer_foragers_raise_h_w_by_e_to_the_beta_4_delta_r():
     assert f.beta_4 == pytest.approx(-7.07, abs=0.01)
     ratio = f.h_w(30, 21, f.r_bar - 0.1) / f.h_w(30, 21, f.r_bar)
     assert ratio == pytest.approx(np.exp(0.1 * 7.067), rel=1e-3)
-    assert f.h_w(60, max(temperature.T(i) for i in range(365)), 0.0) < 1
+    assert f.h_w(60, max(weather.T(i) for i in range(365)), 0.0) < 1
 
 
 def test_each_worker_age_class_splits_into_stayers_and_new_foragers(monkeypatch):
@@ -79,6 +79,7 @@ def test_full_forager_bucket_is_a_geometric_sum(monkeypatch):
     # = 1000 (1 - S_f^200) / (1 - S_f),
     # with S_f = 1 - 1/7.4 (Rueppell 2009 mean flight span).
     monkeypatch.setattr(adults, "T_min", -100)
+    monkeypatch.setattr(adults, "R", lambda n: 0.0)
     f: list[float] = []
     for n in range(200):
         f = adults.f_n(f, 1000.0, n)
@@ -106,22 +107,39 @@ def test_day_length_matches_almanac_at_davis():
 def test_fourier_coefficients_match_their_sums():
     # a_m = (2/365) sum T~_n cos(2 pi m n / 365), b_m = (2/365) sum T~_n sin(2 pi m n / 365);
     # a_0 / 2 is the mean.
-    T_tilde = np.array(temperature.T_tilde)
+    T_tilde = np.array(weather.T_tilde)
     w = 2 * np.pi * np.arange(365) / 365
-    assert temperature.a[0] / 2 == pytest.approx(T_tilde.mean())
-    assert temperature.a[1] == pytest.approx(2 / 365 * (T_tilde * np.cos(w)).sum())
-    assert temperature.b[1] == pytest.approx(2 / 365 * (T_tilde * np.sin(w)).sum())
-    assert temperature.b[0] == pytest.approx(0)
+    assert weather.a[0] / 2 == pytest.approx(T_tilde.mean())
+    assert weather.a[1] == pytest.approx(2 / 365 * (T_tilde * np.cos(w)).sum())
+    assert weather.b[1] == pytest.approx(2 / 365 * (T_tilde * np.sin(w)).sum())
+    assert weather.b[0] == pytest.approx(0)
 
 
 def test_temperature_repeats_yearly_and_matches_davis():
-    assert temperature.T(400) == pytest.approx(temperature.T(35))
+    assert weather.T(400) == pytest.approx(weather.T(35))
     # NOAA normals, Davis 2 WSW Exp Farm: 8.2 C on Jan 15 (day 14), 24.2 C on Jul 16 (day 196).
-    assert temperature.T(14) == pytest.approx(8.2, abs=2)
-    assert temperature.T(196) == pytest.approx(24.2, abs=2)
+    assert weather.T(14) == pytest.approx(8.2, abs=2)
+    assert weather.T(196) == pytest.approx(24.2, abs=2)
 
 
 def test_foragers_get_hive_survival_on_cold_days():
-    # Davis normals: 8.2 C on Jan 15 (day 14), 24.2 C on Jul 16 (day 196).
+    # Davis normals: 8.2 C on Jan 15 (day 14), 24.2 C and no rain on Jul 16 (day 196).
     assert adults.S_f_n(14) == adults.S_w
     assert adults.S_f_n(196) == adults.S_f
+
+
+def test_rain_probability_matches_noaa_and_repeats_yearly():
+    # NOAA normals, Davis 2 WSW Exp Farm, >= 0.10 in: 21.8% on Jan 1 (day 0), 23.4% on
+    # Feb 15 (day 45), -9999 (missing) on Jul 16 (day 196), read as 0.
+    assert weather.R(0) == pytest.approx(0.218)
+    assert weather.R(45) == pytest.approx(0.234)
+    assert weather.R(196) == 0
+    assert weather.R(365) == weather.R(0)
+    assert all(0 <= x <= 1 for x in weather.R_n) and len(weather.R_n) == 365
+
+
+def test_rain_mixes_forager_and_hive_survival_on_warm_days():
+    # Feb 15 (day 45): T_n = 10.6 C >= T_min and R_n = 0.234, so
+    # S_f,n = (1 - 0.234) S_f + 0.234 S_w.
+    assert weather.T(45) >= adults.T_min
+    assert adults.S_f_n(45) == pytest.approx((1 - 0.234) * adults.S_f + 0.234 * adults.S_w)
