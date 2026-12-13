@@ -1,13 +1,11 @@
 import numpy as np
 from numpy.typing import NDArray
 
+from beemodel import config
 from beemodel.adults import N_w_N_f
 from beemodel.brood import D, e_0
 
 # Drones
-
-S_d = 1.0
-t_d = 54
 
 
 def Z(days: int) -> NDArray[np.float64]:
@@ -27,4 +25,4 @@ def d_0(days: int) -> NDArray[np.float64]:
 
 
 def N_d(days: int) -> NDArray[np.float64]:
-    return np.convolve(d_0(days), S_d ** np.arange(t_d))[:days]
+    return np.convolve(d_0(days), config.S_d ** np.arange(config.t_d))[:days]

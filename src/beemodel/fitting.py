@@ -1,14 +1,12 @@
-from pathlib import Path
-
 import numpy as np
 from numpy.typing import NDArray
 from scipy.optimize import minimize
 
-data = Path(__file__).parents[2] / "data"
+from beemodel import config
 
 # Prado et al. 2020
 
-k_d, T_d, y_d = np.loadtxt(data / "prado2020_bee_days.csv", delimiter=",", skiprows=1).T
+k_d, T_d, y_d = np.loadtxt(config.data / "prado2020_bee_days.csv", delimiter=",", skiprows=1).T
 
 
 def ell(p: NDArray[np.float64]) -> float:
@@ -27,9 +25,8 @@ beta_0, beta_1, beta_2, beta_3 = minimize(
 
 # Huang and Robinson 1996
 
-r_c, y_c = np.loadtxt(data / "huang1996_fig2.csv", delimiter=",", skiprows=1).T / 100
+r_c, y_c = np.loadtxt(config.data / "huang1996_fig2.csv", delimiter=",", skiprows=1).T / 100
 beta_4, beta_5 = np.polyfit(r_c, np.log(y_c), 1)
-r_bar = 1 / (1 + 2.3)
 
 # Worker-to-forager curve
 
@@ -39,5 +36,5 @@ def h_w(k: int, T: float, r: float) -> float:
         1
         / (1 + np.exp(-(beta_0 + beta_1 * k)))
         * (beta_2 + beta_3 * T)
-        * np.exp(beta_4 * (r - r_bar))
+        * np.exp(beta_4 * (r - config.r_bar))
     )

@@ -4,7 +4,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.figure import Figure
 
-from beemodel.fitting import T_d, beta_4, beta_5, h_w, k_d, r_bar, r_c, y_c, y_d
+from beemodel import config
+from beemodel.fitting import T_d, beta_4, beta_5, h_w, k_d, r_c, y_c, y_d
 from beemodel.weather import T, T_tilde
 
 # Figures for report/figures/
@@ -38,7 +39,7 @@ def plot_h_w() -> Figure:
     fig = plt.figure(figsize=(6.5, 4.8))
     ax = fig.add_subplot(projection="3d")
     k, T = np.meshgrid(np.arange(41), np.linspace(10, 31, 43))
-    h = np.vectorize(lambda k, T: h_w(int(k), T, r_bar))(k, T)
+    h = np.vectorize(lambda k, T: h_w(int(k), T, config.r_bar))(k, T)
     ax.plot_surface(k, T, h, cmap="viridis", alpha=0.75, linewidth=0)
     for age in range(41):
         for lo in range(10, 31, 2):

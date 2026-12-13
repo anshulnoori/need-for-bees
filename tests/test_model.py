@@ -1,13 +1,13 @@
 import numpy as np
 import pytest
 
-from beemodel import adults, brood, drones, fitting, hives, weather
+from beemodel import adults, brood, config, drones, fitting, hives, weather
 from beemodel.brood import E, N_e, N_l, N_p
 
 
 def step_buckets(days):
     # Age every class one day at a time, no convolution.
-    buckets = [(brood.S_e, brood.t_e), (brood.S_l, brood.t_l), (brood.S_p, brood.t_p)]
+    buckets = [(config.S_e, config.t_e), (config.S_l, config.t_l), (config.S_p, config.t_p)]
     ages = [[0.0] * t for _, t in buckets]
     totals = []
     for n in range(days):
@@ -49,10 +49,10 @@ def test_fit_is_the_maximum_of_ell():
 
 def test_h_w_is_zero_when_young_and_levels_off_at_the_temperature_line():
     f = fitting
-    assert f.h_w(0, 18, f.r_bar) < 0.001
+    assert f.h_w(0, 18, config.r_bar) < 0.001
     k_half = int(round(-f.beta_0 / f.beta_1))
-    assert f.h_w(k_half, 18, f.r_bar) == pytest.approx((f.beta_2 + 18 * f.beta_3) / 2, rel=0.1)
-    assert f.h_w(60, 27, f.r_bar) == pytest.approx(f.beta_2 + 27 * f.beta_3, rel=1e-6)
+    assert f.h_w(k_half, 18, config.r_bar) == pytest.approx((f.beta_2 + 18 * f.beta_3) / 2, rel=0.1)
+    assert f.h_w(60, 27, config.r_bar) == pytest.approx(f.beta_2 + 27 * f.beta_3, rel=1e-6)
 
 
 def test_fewer_foragers_raise_h_w_by_e_to_the_beta_4_delta_r():
@@ -60,7 +60,7 @@ def test_fewer_foragers_raise_h_w_by_e_to_the_beta_4_delta_r():
     # At Davis's warmest T_n with no foragers, h_w is still below 1.
     f = fitting
     assert f.beta_4 == pytest.approx(-7.07, abs=0.01)
-    ratio = f.h_w(30, 21, f.r_bar - 0.1) / f.h_w(30, 21, f.r_bar)
+    ratio = f.h_w(30, 21, config.r_bar - 0.1) / f.h_w(30, 21, config.r_bar)
     assert ratio == pytest.approx(np.exp(0.1 * 7.067), rel=1e-3)
     assert f.h_w(60, max(weather.T(i) for i in range(365)), 0.0) < 1
 
@@ -78,7 +78,7 @@ def test_full_forager_bucket_is_a_geometric_sum(monkeypatch):
     # Every day warm, f_0 = 1000 for 200 days: 1000 (1 + S_f + ... + S_f^199)
     # = 1000 (1 - S_f^200) / (1 - S_f),
     # with S_f = 1 - 1/7.4 (Rueppell 2009 mean flight span).
-    monkeypatch.setattr(adults, "T_min", -100)
+    monkeypatch.setattr(config, "T_min", -100)
     monkeypatch.setattr(adults, "R", lambda n: 0.0)
     f: list[float] = []
     for n in range(200):
@@ -124,8 +124,8 @@ def test_temperature_repeats_yearly_and_matches_davis():
 
 def test_foragers_get_hive_survival_on_cold_days():
     # Davis normals: 8.2 C on Jan 15 (day 14), 24.2 C and no rain on Jul 16 (day 196).
-    assert adults.S_f_n(14) == adults.S_w
-    assert adults.S_f_n(196) == adults.S_f
+    assert adults.S_f_n(14) == config.S_w
+    assert adults.S_f_n(196) == config.S_f
 
 
 def test_rain_probability_matches_noaa_and_repeats_yearly():
@@ -141,16 +141,16 @@ def test_rain_probability_matches_noaa_and_repeats_yearly():
 def test_rain_mixes_forager_and_hive_survival_on_warm_days():
     # Feb 15 (day 45): T_n = 10.6 C >= T_min and R_n = 0.234, so
     # S_f,n = (1 - 0.234) S_f + 0.234 S_w.
-    assert weather.T(45) >= adults.T_min
-    assert adults.S_f_n(45) == pytest.approx((1 - 0.234) * adults.S_f + 0.234 * adults.S_w)
+    assert weather.T(45) >= config.T_min
+    assert adults.S_f_n(45) == pytest.approx((1 - 0.234) * config.S_f + 0.234 * config.S_w)
 
 
 def test_area_is_the_visit_budget_on_dry_warm_days_and_zero_on_cold_days():
     # Day 196 (mid-July): T_n >= 10 and R_n = 0, so A_n = 0.995 * 2400 * 4000 / (2e6 * 2).
-    assert weather.R(196) == 0 and weather.T(196) >= adults.T_min
+    assert weather.R(196) == 0 and weather.T(196) >= config.T_min
     assert hives.A(196, 4000) == pytest.approx(0.995 * 2400 * 4000 / 4e6)
     # Day 0 (Jan 1): T_n < 10, so no flying.
-    assert weather.T(0) < adults.T_min
+    assert weather.T(0) < config.T_min
     assert hives.A(0, 4000) == 0
     # Day 45 (Feb 15): warm, R_n = 0.234, so the area shrinks by 1 - R_n.
     assert hives.A(45, 4000) == pytest.approx((1 - 0.234) * hives.A(196, 4000))
@@ -165,3 +165,13 @@ def test_hives_divide_the_field_by_the_mean_bloom_area():
     # 4200 foragers need 10.3 hives' worth of area, so 11 hives, not 10.
     assert 20 / hives.A_bar([4200.0] * 400, 40, 68) == pytest.approx(10.27, abs=0.01)
     assert hives.N_h([4200.0] * 400, 40, 68) == 11
+
+
+def test_changing_config_changes_the_model_without_reloading(monkeypatch):
+    # Sensitivity runs set config values and call the model again.
+    monkeypatch.setattr(config, "S_w", 0.9)
+    assert adults.S_f_n(14) == 0.9
+    monkeypatch.setattr(config, "H", 0)
+    assert weather.T(0) == weather.T(196)
+    monkeypatch.setattr(config, "A_0", 40.0)
+    assert hives.N_h([4200.0] * 400, 40, 68) == 21

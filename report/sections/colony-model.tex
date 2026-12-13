@@ -18,7 +18,7 @@
 	h_w(k,T,r) & =\frac{1}{1+e^{-(\beta_0+\beta_1k)}}\cdot(\beta_2+\beta_3T)\cdot e^{\beta_4(r-\bar r)} \stepcounter{equation}\tag*{\cite{prado2020data}\quad(\theequation)} \\
 	\ln y_c & =\beta_5+\beta_4r_c\implies\frac{y(r)}{y(\bar r)}=e^{\beta_4(r-\bar r)},\qquad \bar r=\frac{1}{1+2.3} \stepcounter{equation}\tag*{\cite[Fig.~2]{huang1996}, \cite[Eq.~11]{torres2015}\quad(\theequation)}
 \end{align}
-\modelcode{fitting}{9}{43}
+\modelcode{fitting}{7}{40}
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.6\textwidth]{fit-h_w}
@@ -40,7 +40,7 @@
 	b_m=-\frac{2\operatorname{Im}X_m}{365}=\frac{2}{365}\sum_{n=0}^{364}\tilde T_n\sin\frac{2\pi m n}{365} \\
 	T_n & =\frac{a_0}{2}+\sum_{m=1}^{H}\left(a_m\cos\frac{2\pi m n}{365}+b_m\sin\frac{2\pi m n}{365}\right)
 \end{align}
-\modelcode{weather}{8}{32}
+\modelcode{weather}{8}{31}
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fit-T}
@@ -56,7 +56,7 @@
 	E_n & =2000\cdot\min\bigl(1,\ \max(0,\ -0.0006\,T_n^2+0.05\,T_n+0.021)\bigr) \nonumber \\
 	& \qquad\cdot\min\bigl(1,\ \max(0,\ 7.889\log_{10}(0.1\,(D_n+0.3)))\bigr)
 \end{align}
-\modelcode{brood}{6}{30}
+\modelcode{brood}{7}{29}
 
 \section{Eggs}
 \begin{align}
@@ -64,7 +64,7 @@
 	N_{e,n} & =\sum_{k=0}^{t_e-1}e_{k,n}=\sum_{k=0}^{t_e-1}e_{0,n-k}\,S_e^{k} \\
 	l_{0,n} & =S_e\,e_{t_e-1,n-1}=e_{0,n-t_e}\,S_e^{t_e}
 \end{align}
-\modelcode{brood}{33}{48}
+\modelcode{brood}{32}{44}
 
 \section{Larvae}
 \begin{align}
@@ -72,7 +72,7 @@
 	N_{l,n} & =\sum_{k=0}^{t_l-1}l_{k,n}=\sum_{k=0}^{t_l-1}l_{0,n-k}\,S_l^{k} \\
 	p_{0,n} & =S_l\,l_{t_l-1,n-1}=l_{0,n-t_l}\,S_l^{t_l}
 \end{align}
-\modelcode{brood}{51}{62}
+\modelcode{brood}{47}{55}
 
 \section{Pupae}
 \begin{align}
@@ -80,7 +80,7 @@
 	N_{p,n} & =\sum_{k=0}^{t_p-1}p_{k,n}=\sum_{k=0}^{t_p-1}p_{0,n-k}\,S_p^{k} \\
 	w_{0,n} & =S_p\,p_{t_p-1,n-1}=p_{0,n-t_p}\,S_p^{t_p}
 \end{align}
-\modelcode{brood}{65}{76}
+\modelcode{brood}{58}{66}
 
 \section{Workers}
 \begin{align}
@@ -89,7 +89,7 @@
 	N_{w,n} & =\sum_{k\ge0}w_{k,n} \\
 	f_{0,n} & =\sum_{k\ge1}S_w\,h_w(k,T_n,r_n)\,w_{k-1,n-1}
 \end{align}
-\modelcode{adults}{5}{13}
+\modelcode{adults}{6}{12}
 
 \section{Foragers}
 \begin{align}
@@ -97,7 +97,7 @@
 	f_{k,n} & =S_{f,n}\,f_{k-1,n-1}=S_{f,n}S_{f,n-1}\,f_{k-2,n-2}=\cdots=\boxed{f_{0,n-k}\prod_{j=0}^{k-1}S_{f,n-j}} \\
 	N_{f,n} & =\sum_{k\ge0}f_{k,n}
 \end{align}
-\modelcode{adults}{16}{44}
+\modelcode{adults}{15}{41}
 
 \section{Drones}
 \begin{align}
@@ -105,4 +105,4 @@
 	d_{k,n} & =S_d\,d_{k-1,n-1}=\cdots=\boxed{d_{0,n-k}\,S_d^{k}},\qquad 0\le k\le t_d-1,\qquad d_{0,n}=\frac{Z_n}{1-Z_n}E_n \\
 	N_{d,n} & =\sum_{k=0}^{t_d-1}d_{k,n}=\sum_{k=0}^{t_d-1}d_{0,n-k}\,S_d^{k}
 \end{align}
-\modelcode{drones}{7}{30}
+\modelcode{drones}{8}{28}

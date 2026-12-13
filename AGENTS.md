@@ -59,11 +59,15 @@ explanation in between.
 
 1. Code lives in `src/beemodel/`, one module per part of the model: `fitting.py`,
    `weather.py`, `brood.py`, `adults.py`, `drones.py`, `hives.py`, and `plotting.py`
-   for the report figures.
+   for the report figures. Every parameter lives in `config.py`: site and crop first,
+   then the colony on day 0 and other starting values, then the constants that tune the
+   model, in sections by module. Modules read `config.x` so a sensitivity run can change
+   a value and call the model again.
 2. Full type hints, checked with `mypy --strict`. Use `int` and `float` directly, no
    type aliases, no `Final`.
 3. Use NumPy; write buckets as convolutions, not recursion.
-4. Section-break comments only (`# Eggs`), no docstrings or commentary.
+4. Section-break comments only (`# Eggs`), no docstrings or commentary. In `config.py`
+   only, each value also gets a short inline definition.
 5. Temperatures are in °C, the unit of the BeePop+ formulas. NOAA normals are published
    in °F and converted once when loaded.
 6. Delete code the model no longer uses.
