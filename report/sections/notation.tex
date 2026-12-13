@@ -28,7 +28,13 @@
     $R_n$ & NOAA normal probability of at least 0.10 in of rain on day $n$; 0 where NOAA gives none \\ \hline
     $m$;\ $H$ & Frequency (waves per year); number of waves in the fit \\ \hline
     $i$ & $\sqrt{-1}$ \\ \hline
-    $X_m$;\ $a_m,\ b_m$ & Discrete Fourier transform of $\tilde T_n$; its cosine and sine coefficients, at frequency $m$ \\ \hline
+    $X_m$;\ $a_m,\ b_m$ & Discrete Fourier transform of $\tilde T_n$; its cosine and sine coefficients, at frequency $m$ \\ \hline\hline
+    $A_n$;\ $\bar A$ & Crop area one hive pollinates on day $n$; its mean over the bloom (acres) \\ \hline
+    $n_1,\ n_2$ & First and last day of bloom \\ \hline
+    $\varphi$ & Share of foragers working the crop \\ \hline
+    $v$ & Flowers one forager visits per day \\ \hline
+    $\rho$;\ $q$ & Flowers per acre; visits each flower needs per day \\ \hline
+    $A_0$;\ $N_h$ & Field area (acres); number of hives needed \\ \hline
 \end{longtable}
 
 \begin{table}[H]
@@ -50,7 +56,11 @@
     $\beta_0,\ \beta_1$ & $-6.417$, 0.4644 per d & fitted to \cite{prado2020data} \\ \hline
     $\beta_2,\ \beta_3$ & 0.0262, 0.003336 per $^\circ$C & fitted to \cite{prado2020data} \\ \hline
     $\beta_4,\ \beta_5$ & $-7.07$, $-0.512$ & fitted to \cite[Fig.~2]{huang1996} \\ \hline
-    $\bar r$ & $1/(1+2.3)\approx0.303$ & \cite[Eq.~11]{torres2015} \\ \hline
+    $\bar r$ & $1/(1+2.3)\approx0.303$ & \cite[Eq.~11]{torres2015} \\ \hline\hline
+    $\varphi$ (almond) & 0.995 & \cite[Table~2.2]{topitzhofer2014} \\ \hline
+    $v$ (almond) & 10 per min $\times$ 240 min $=2400$ & \cite{traynor} \\ \hline
+    $\rho,\ q$ (almond) & $2\times10^6$ per acre, 2 & \cite{traynor} \\ \hline
+    $A_0$ & 20 acres & problem statement \\ \hline
   \end{tabular}
   \caption{Parameter values.}
   \label{tab:values}

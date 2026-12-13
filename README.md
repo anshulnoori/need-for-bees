@@ -24,9 +24,10 @@ We are building the model one section at a time: math first, then code.
 | Eggs, larvae, pupae | `brood.py` | done; egg-laying rate $E_n$ from BeePop+ temperature and day length |
 | Workers and foragers | `adults.py` | done |
 | Drones | `drones.py` | done |
+| Hives for a 20-acre field (almond worked example) | `hives.py` | done; foragers passed in |
 | Report figures | `plotting.py` | fitted curves |
 
-Still to do: the egg-laying rate, the sensitivity analysis, the hive estimate, the
+Still to do: the egg-laying rate, the sensitivity analysis, the
 infographic, and testing the model against measured colonies.
 
 ## Setup

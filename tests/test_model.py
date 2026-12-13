@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from beemodel import adults, brood, drones, fitting, weather
+from beemodel import adults, brood, drones, fitting, hives, weather
 from beemodel.brood import E, N_e, N_l, N_p
 
 
@@ -143,3 +143,25 @@ def test_rain_mixes_forager_and_hive_survival_on_warm_days():
     # S_f,n = (1 - 0.234) S_f + 0.234 S_w.
     assert weather.T(45) >= adults.T_min
     assert adults.S_f_n(45) == pytest.approx((1 - 0.234) * adults.S_f + 0.234 * adults.S_w)
+
+
+def test_area_is_the_visit_budget_on_dry_warm_days_and_zero_on_cold_days():
+    # Day 196 (mid-July): T_n >= 10 and R_n = 0, so A_n = 0.995 * 2400 * 4000 / (2e6 * 2).
+    assert weather.R(196) == 0 and weather.T(196) >= adults.T_min
+    assert hives.A(196, 4000) == pytest.approx(0.995 * 2400 * 4000 / 4e6)
+    # Day 0 (Jan 1): T_n < 10, so no flying.
+    assert weather.T(0) < adults.T_min
+    assert hives.A(0, 4000) == 0
+    # Day 45 (Feb 15): warm, R_n = 0.234, so the area shrinks by 1 - R_n.
+    assert hives.A(45, 4000) == pytest.approx((1 - 0.234) * hives.A(196, 4000))
+
+
+def test_hives_divide_the_field_by_the_mean_bloom_area():
+    N_f = [4000.0] * 400
+    days = range(40, 69)
+    A_bar = sum(hives.A(n, 4000) for n in days) / len(days)
+    assert hives.A_bar(N_f, 40, 68) == pytest.approx(A_bar)
+    assert hives.N_h(N_f, 40, 68) == int(np.ceil(20 / A_bar))
+    # 4200 foragers need 10.3 hives' worth of area, so 11 hives, not 10.
+    assert 20 / hives.A_bar([4200.0] * 400, 40, 68) == pytest.approx(10.27, abs=0.01)
+    assert hives.N_h([4200.0] * 400, 40, 68) == 11

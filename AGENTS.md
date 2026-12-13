@@ -58,8 +58,8 @@ explanation in between.
 ## Writing the code
 
 1. Code lives in `src/beemodel/`, one module per part of the model: `fitting.py`,
-   `weather.py`, `brood.py`, `adults.py`, `drones.py`, and `plotting.py` for the
-   report figures.
+   `weather.py`, `brood.py`, `adults.py`, `drones.py`, `hives.py`, and `plotting.py`
+   for the report figures.
 2. Full type hints, checked with `mypy --strict`. Use `int` and `float` directly, no
    type aliases, no `Final`.
 3. Use NumPy; write buckets as convolutions, not recursion.
