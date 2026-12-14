@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# LaTeX build output (latexmk writes it to report/build/)
+report/build/
+report/*.pdf
+
+# Nix and direnv
+.direnv/
+.envrc.local
+.pre-commit-config.yaml
+result
+result-*
+
+# OS and agent tooling
+.DS_Store
+.amp/
+Claude outputs/
+
+# Our own AI use log, not part of the submission
+AI-USE.md

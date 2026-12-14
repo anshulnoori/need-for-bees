@@ -1,0 +1,51 @@
+\section{Notation}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\extrarowheight}{2pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.15\linewidth}|>{\raggedright\arraybackslash}p{0.2\linewidth}|>{\raggedright\arraybackslash}p{0.36\linewidth}|>{\raggedright\arraybackslash}p{0.16\linewidth}|}
+  \caption{Variables, their values, and references.}\label{tab:variables} \\
+  \hline
+  Variable & Value & Description & Reference \\ \hline
+  \endfirsthead
+  \hline
+  Variable & Value & Description & Reference \\ \hline
+  \endhead
+    $A_n$; $\bar A$ & & Crop area one hive pollinates on day $n$; its mean over the bloom (acres) & \\ \hline
+    $A_0$ & 20 & Field area (acres) & problem statement \\ \hline
+    $a_m$, $b_m$ & & Cosine and sine coefficients of the fit of $\tilde T_n$ at frequency $m$ & \\ \hline
+    $\beta_0$, $\beta_1$ & $-6.416$, 0.4643 & Coefficients of $h_w$: intercept and slope in $k$ & fitted to \cite{prado2020} \\ \hline
+    $\beta_2$, $\beta_3$ & 0.0262, 0.003336 & Coefficients of $h_w$: intercept and slope in $T$ & fitted to \cite{prado2020} \\ \hline
+    $\beta_4$, $\beta_5$ & $-7.07$, $-0.512$ & Slope in $r$ of $h_w$; intercept of $\ln y_c$ & fitted to \cite[Fig.~2]{huang1996} \\ \hline
+    $r_c$, $y_c$; $y(r)$ & 12 colonies & One colony of Huang and Robinson: its share of old bees, and the share of its young bees that started foraging; $y_c$ as a function of $r_c$ & \cite[Fig.~2]{huang1996} \\ \hline
+    $D_n$; $\delta_n$ & constants in the equations & Hours from sunrise to sunset on day $n$; the sun's declination on day $n$ & \cite{forsythe1995} \\ \hline
+    latitude in $D_n$ & $38.5350^\circ$ & Latitude of Davis 2 WSW Exp Farm & \cite{noaa2021normals} \\ \hline
+    $e_{k,n}$, $l_{k,n}$, $p_{k,n}$, $w_{k,n}$, $f_{k,n}$, $d_{k,n}$ & & Number of eggs, larvae, pupae, workers, foragers, drones in age class $k$ on day $n$ & \\ \hline
+    $E_n$ & 3000; $-0.0006$, 0.05, 0.021; 7.889, 0.3; 0.672, 0.001 & Number of worker (fertilized) eggs the queen lays on day $n$ & \cite[Eq.~2]{degrandi1989}, \cite{pybeepop} \\ \hline
+    $\varepsilon_n$ & 0.3 on day 90, else 0 & Share of adult bees lost to a sudden event on day $n$ & \\ \hline
+    $\eta$ & & Sensitivity: percent change in $N_{a,n}$ or $\bar N_a$ per percent change in one parameter & \\ \hline
+    $h_w(k,T,r)$ & & Probability that a worker of age $k$ becomes a forager on a day with mean temperature $T$ ($^\circ$C) and forager share $r$ & \\ \hline
+    $k$ & & Age class: days spent in the current bucket & \\ \hline
+    $m$; $H$ & $H=3$ & Frequency (waves per year); number of waves in the fit of $\tilde T_n$ & \\ \hline
+    $n$ & & Day & \\ \hline
+    $n_1$, $n_2$ & 45, 73 & First and last day of almond bloom (Feb 15, Mar 15) & \cite[75--79]{mcgregor1976} \\ \hline
+    $N_{e,n}$, $N_{l,n}$, $N_{p,n}$, $N_{w,n}$, $N_{f,n}$, $N_{d,n}$ & & Total number of eggs, larvae, pupae, workers, foragers, drones on day $n$ & \\ \hline
+    $N_{a,n}$; $\bar N_a$ & & Total number of adult bees (workers and foragers) on day $n$; its mean over two years & \\ \hline
+    $N_h$ & & Number of hives needed & \\ \hline
+    $\varphi$ & 0.995 (almond) & Share of foragers working the crop & \cite[Table~2.2]{topitzhofer2014} \\ \hline
+    $q$ & 2 (almond) & Visits each flower needs per day & \cite{traynor} \\ \hline
+    $R_n$ & 1991--2020 daily normals & Probability of at least 0.10 in of rain on day $n$; 0 where NOAA gives none & \cite{noaa2021normals} \\ \hline
+    $r_n$; $\bar r$ & $\bar r=1/(1+2.3)\approx0.303$ & Share of adult bees that are foragers on day $n$; in a healthy colony & \cite[Eq.~11]{torres2015} \\ \hline
+    $\rho$ & $2\times10^6$ (almond) & Flowers per acre & \cite{traynor} \\ \hline
+    $S_e$, $S_l$, $S_p$, $S_w$ & 0.97, 0.99, 0.999, 0.985 & Probability that an egg, larva, pupa, worker survives one day & \cite[Table~3]{torres2015} \\ \hline
+    $S_d$ & $S_w$ & Probability that a drone survives one day & \cite[Sec.~1]{torres2015} \\ \hline
+    $S_f$ & $1-1/7.4\approx0.865$ & Probability that a forager survives one flying day & \cite{rueppell2009} \\ \hline
+    $S_{f,n}$ & & Probability that a forager survives day $n$ & \\ \hline
+    $T_n$ & & Fitted mean temperature on day $n$ ($^\circ$C) & \\ \hline
+    $\tilde T_n$ & 1991--2020 daily normals & NOAA normal mean temperature on day $n$ ($^\circ$C) & \cite{noaa2021normals} \\ \hline
+    $T_{\min}$ & 10 & Lowest mean temperature at which bees fly ($^\circ$C) & \cite{vincze2025, becsi2021} \\ \hline
+    $t_e$, $t_l$, $t_p$ & 3, 5, 12 & Number of days spent as an egg, larva, pupa & \cite[Table~2]{torres2015} \\ \hline
+    $t_d$ & 54 & Number of days spent as a drone & \cite{rueppell2005} \\ \hline
+    $v$ & $10/\text{min}\times240\text{ min}=2400$ (almond) & Flowers one forager visits per day & \cite{traynor} \\ \hline
+    $w_{k,0}$ & $8000/21$ for $0\le k\le 20$ & Number of workers in age class $k$ on day 0 & \cite[Sec.~3]{torres2015} \\ \hline
+    $X_m$ & & Discrete Fourier transform of $\tilde T_n$ at frequency $m$ & \\ \hline
+    $Z_n$ & 0.284, 0.797, 0.0006 & Share of all eggs laid on day $n$ that are unfertilized & \cite{degrandi1989} \\ \hline
+\end{longtable}

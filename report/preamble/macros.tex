@@ -1,0 +1,13 @@
+% Red placeholder text. Search for \fillin before submitting; none should remain.
+\newcommand{\fillin}[1]{\textcolor{red}{[#1]}}
+
+% Number an equation with its source beside the number: \eqcite{\cite{torres2015}}.
+% \eqcite[eq:name]{...} also labels it, so \eqref{eq:name} prints only the number.
+\makeatletter
+\newcommand{\eqcite}[2][]{\refstepcounter{equation}%
+  \ifmeasuring@\else\if\relax\detokenize{#1}\relax\else\ltx@label{#1}\fi\fi%
+  \tag*{#2\quad(\theequation)}}
+\makeatother
+
+% Share of bees kept on day #1 after a sudden loss.
+\newcommand{\loss}[1]{(1-\varepsilon_{#1})}

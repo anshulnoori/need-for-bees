@@ -1,0 +1,120 @@
+\section{Fitting the Data}
+\subsection{$h_w(k,T,r)$}
+$h_w(k,T,r)$ determines the probability that a worker of age $k$ starts foraging, given the temperature $T$ and the current share $r$ of adult bees that are foragers. The data used for the fit was referenced from scientific research papers found using Claude \cite{anthropic2026claude}. Prado et al.\ \cite{prado2020} find a near-zero probability for young bees to start foraging that rises and levels off as age $k$ increases. As suggested by Claude \cite{anthropic2026claude}, we use an S-curve to fit this data (Figure~\ref{fig:fit-h_w}), as the probability must lie between 0 and 1. The data provided by Prado et al.\ does not include temperature; thus, we pool it with ERA5 daily mean temperature data \cite{hersbach2020} from the same hive sites. A linear relationship between the temperature $T$ and the probability can be observed in the pooled data. Thus, we multiply the S-curve by a linear function of $T$. As noted by Huang and Robinson \cite{huang1996}, losing foragers makes workers start foraging sooner. The straight-line fit provided by Huang and Robinson is unsuitable for our model, as their predicted probability becomes negative for $r>0.39$. Therefore, we fit an exponential function of $r$ to their data (Figure~\ref{fig:fit-huang}) using NumPy \cite{harris2020numpy}. SciPy \cite{virtanen2020scipy} fits $\beta_0$ through $\beta_3$ by maximum likelihood.
+\begin{align}
+	h_w(k,T,r) & =\frac{1}{1+e^{-(\beta_0+\beta_1k)}}\cdot(\beta_2+\beta_3T)\cdot e^{\beta_4(r-\bar r)} \eqcite{\cite{prado2020}} \\
+	\ln y_c & =\beta_5+\beta_4r_c\implies\frac{y(r)}{y(\bar r)}=e^{\beta_4(r-\bar r)},\qquad \bar r=\frac{1}{1+2.3} \eqcite{\cite[Fig.~2]{huang1996}, \cite[Eq.~11]{torres2015}}
+\end{align}
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fit-h_w}
+    \caption{$h_w$ fit.}
+    \label{fig:fit-h_w}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fit-huang}
+    \caption{$\beta_4$ fit.}
+    \label{fig:fit-huang}
+  \end{minipage}
+\end{figure}
+
+\subsection{$T_n$}
+Temperature plays an important role in the worker-to-forager transition, the egg-laying rate, and forager flight. In order to capture the seasonal temperature changes in our model, we take data from NOAA's 1991--2020 daily temperature normals for Davis, California \cite{noaa2021normals}. Because temperature patterns are similar from year to year, we are motivated to use a model that is inherently periodic, such as a sum of sinusoidal functions. Thus, we perform a discrete Fourier transform, implemented with Claude \cite{anthropic2026claude}, to isolate the periodic components of the temperature data. From there, we truncate the function, taking the first three terms because increasing from two to three terms raises $R^2$ from 0.9922 to 0.9996. This closely approximates the historical temperature data (Figure~\ref{fig:fit-T}), and although this model does not account for year-to-year variations and extreme weather events, it does satisfy the desirable properties that it is smooth and annually repeating.
+\begin{align}
+	X_m & =\sum_{n=0}^{364}\tilde T_n\,e^{-2\pi i m n/365}
+	=\sum_{n=0}^{364}\tilde T_n\cos\frac{2\pi m n}{365}-i\sum_{n=0}^{364}\tilde T_n\sin\frac{2\pi m n}{365} \eqcite{\cite{noaa2021normals}} \\
+	a_m & =\frac{2\operatorname{Re}X_m}{365},\qquad
+	b_m=-\frac{2\operatorname{Im}X_m}{365} \\
+	T_n & =\frac{a_0}{2}+\sum_{m=1}^{H}\left(a_m\cos\frac{2\pi m n}{365}+b_m\sin\frac{2\pi m n}{365}\right)
+\end{align}
+\begin{figure}[H]
+  \centering
+  \includegraphics{fit-T}
+  \caption{$T_n$ fit.}
+  \label{fig:fit-T}
+\end{figure}
+
+\section{Rain}
+Foraging activity depends on precipitation as well as temperature, so we use the precipitation data from the same NOAA climate normals for Davis, California \cite{noaa2021normals}. We choose 0.10\,in (2.54\,mm) as our precipitation threshold for forager activity, as it is the best-supported value of those for which NOAA provides probabilities, falling in between the thresholds used in Becsi et al.~\cite{becsi2021} and Minucci et al.~\cite{minucci2021}. We decide against a fit for this data, as the Fourier fit we tried still deviated from the actual values by up to 1.7 percentage points during the bloom season, which is the most critical time for the model. Since the climate normals are 30-year averages with 29-day windows for each day's probability of rain \cite{noaa2021normals}, we can still extrapolate based on the unfitted data, which our model uses as a lookup table (Figure~\ref{fig:rain-R}).
+\begin{figure}[H]
+  \centering
+  \includegraphics{rain-R}
+  \caption{$R_n$ from the NOAA daily normals.}
+  \label{fig:rain-R}
+\end{figure}
+
+\section{Day Length}
+The day length $D_n$ comes from published equations \cite{forsythe1995} found using Claude \cite{anthropic2026claude}, and we use the specific latitude of Davis \cite{noaa2021normals}.
+\begin{align}
+	\delta_n & =\arcsin\Bigl(0.39795\cos\Bigl(0.2163108 \nonumber \\
+	& \qquad+2\arctan\bigl(0.9671396\tan\bigl(0.0086\,((n\bmod365)-185)\bigr)\bigr)\Bigr)\Bigr) \eqcite{\cite{forsythe1995}} \\
+	D_n & =24-\frac{24}{\pi}\arccos\frac{\sin0.8333^\circ+\sin38.5350^\circ\sin\delta_n}{\cos38.5350^\circ\cos\delta_n} \eqcite{\cite{forsythe1995}}
+\end{align}
+
+\section{Egg-Laying Rate}
+\looseness=-1
+In order to model queen egg laying, we lean on the BEEPOP model developed by DeGrandi-Hoffman et al.\ in 1989 \cite{degrandi1989}, which relies on a product of a temperature factor, a sunlight factor, forager population, and reproductive potential. We adapted BEEPOP by retaining the temperature and forager population response functions, using the BeePop+ \cite{pybeepop} daylight response function, and inputting our data for them. We follow an astronomical model suggested by Forsythe et al.\ \cite{forsythe1995} to calculate daylight duration, and rely on our calculated temperature function. We assume a constant queen reproductive potential of 3,000 eggs per day, the value used in the BEEPOP simulations \cite{degrandi1989}. We make this assumption by assuming a colony that is kept by a beekeeper who ensures the queen is healthy. We maintain the use of a multiplicative relationship for the model due to the motivation of unfavorable conditions in any factor being able to suppress egg production, combining limiting factors.
+\begin{align}
+	E_n & =3000\cdot\min\bigl(1,\ \max(0,\ -0.0006\,T_n^2+0.05\,T_n+0.021)\bigr) \nonumber \\
+	& \qquad\cdot\min\bigl(1,\ \max(0,\ 7.889\log_{10}(0.1\,(D_n+0.3)))\bigr) \nonumber \\
+	& \qquad\cdot\min\bigl(1,\ \max(0,\ 0.672\log_{10}(0.001\,N_{f,n-1}+1))\bigr) \eqcite{\cite[Eq.~2]{degrandi1989}, \cite{pybeepop}}
+\end{align}
+
+\section{Eggs}
+$E_n$ is the number of fertilized eggs laid on day $n$. All fertilized eggs go into the egg bucket, where eggs survive daily with a constant probability of $S_e$ \cite[Table~3]{torres2015}. The maximum age class of the egg bucket is $t_e$ days \cite[Table~2]{torres2015}, at which point they enter the larvae bucket.
+\begin{align}
+	e_{k,n} & =S_e\,e_{k-1,n-1}=\cdots=\boxed{e_{0,n-k}\,S_e^{k}},\qquad 0\le k\le t_e-1,\qquad e_{0,n}=E_n \eqcite{\cite{anthropic2026claude}} \\
+	N_{e,n} & =\sum_{k=0}^{t_e-1}e_{k,n}=\sum_{k=0}^{t_e-1}e_{0,n-k}\,S_e^{k} \\
+	l_{0,n} & =S_e\,e_{t_e-1,n-1}=e_{0,n-t_e}\,S_e^{t_e}
+\end{align}
+
+\section{Larvae}
+For larvae, a similar process occurs, where larvae survive at a rate of $S_l$ \cite[Table~3]{torres2015}. At age $k=t_l$ days \cite[Table~2]{torres2015}, all larvae become pupae.
+\begin{align}
+	l_{k,n} & =S_l\,l_{k-1,n-1}=\cdots=\boxed{l_{0,n-k}\,S_l^{k}},\qquad 0\le k\le t_l-1 \eqcite{\cite{anthropic2026claude}} \\
+	N_{l,n} & =\sum_{k=0}^{t_l-1}l_{k,n}=\sum_{k=0}^{t_l-1}l_{0,n-k}\,S_l^{k} \\
+	p_{0,n} & =S_l\,l_{t_l-1,n-1}=l_{0,n-t_l}\,S_l^{t_l}
+\end{align}
+
+\section{Pupae}
+The survival rate for pupae is $S_p$ \cite[Table~3]{torres2015} and pupae graduate to become adult workers at age $t_p$ \cite[Table~2]{torres2015}. These survival rates and the number of days spent in each bucket were taken from Torres et al.
+\begin{align}
+	p_{k,n} & =S_p\,p_{k-1,n-1}=\cdots=\boxed{p_{0,n-k}\,S_p^{k}},\qquad 0\le k\le t_p-1 \eqcite{\cite{anthropic2026claude}} \\
+	N_{p,n} & =\sum_{k=0}^{t_p-1}p_{k,n}=\sum_{k=0}^{t_p-1}p_{0,n-k}\,S_p^{k} \\
+	w_{0,n} & =S_p\,p_{t_p-1,n-1}=p_{0,n-t_p}\,S_p^{t_p}
+\end{align}
+
+\section{Workers}
+$w_{k,n}$ is the number of workers of age $k$ on day $n$. Workers enter this bucket from the pupae bucket. Unlike bees in the previous buckets, workers have no maximum age class and leave only by dying or beginning to forage. Each day, a worker survives with a constant probability $S_w$ \cite[Table~3]{torres2015} and starts foraging with probability $h_w(k,T_n,r_n)$, where $r_n$ is the share of adult bees that are foragers on the previous day. Workers that survive and start foraging move into the forager bucket. Following Torres et al.\ \cite[Sec.~3]{torres2015}, the colony starts on day 0 with 8,000 workers, spread evenly over ages 0 to 20.
+\begin{align}
+	r_n & =\frac{N_{f,n-1}}{N_{w,n-1}+N_{f,n-1}} \\
+	w_{k,n} & =\loss{n}\,S_w\bigl(1-h_w(k,T_n,r_n)\bigr)\,w_{k-1,n-1},\qquad w_{k,0}=\frac{8000}{21},\quad 0\le k\le 20 \eqcite[eq:w]{\cite[\S3]{torres2015}} \\
+	N_{w,n} & =\sum_{k\ge0}w_{k,n} \\
+	f_{0,n} & =\sum_{k\ge1}\loss{n}\,S_w\,h_w(k,T_n,r_n)\,w_{k-1,n-1} \eqcite{\cite{anthropic2026claude}}
+\end{align}
+
+\section{Foragers}
+Since foragers do not advance to any further bucket, the only way out of the forager bucket is death. The number of foragers of age $k$ is the number of bees that started foraging $k$ days ago, times the product of every daily survival rate since then and the sudden-loss factor $1-\varepsilon_j$ for each of those days. Foragers have no maximum age class in the model: each age class keeps shrinking by its daily survival factor, approaching zero without reaching it, so $N_{f,n}$ sums over all $k\ge0$.
+
+A crucial difference between this and the other buckets is that the survival rate of foragers varies from day to day. The risk of death increases greatly when foragers leave the hive \cite{prado2020}, so on days warm enough to fly ($T_n\ge T_{\min}$), a forager survives at the lower rate $S_f$ \cite{rueppell2009} unless it rains, in which case it stays inside and survives at the hive-worker rate $S_w$ \cite[Table~3]{torres2015}. Since $R_n$ is the probability of rain on day $n$ \cite{noaa2021normals} and our model is deterministic, $S_{f,n}$ is the average of the two rates weighted by that probability. This avoids introducing stochasticity into the model while being more realistic than a discrete threshold given the probabilistic nature of the rain data.
+
+Foragers do not go out when the mean temperature is below $T_{\min}=10\,^\circ$C \cite{vincze2025, becsi2021}. Since the model gives each day a single fitted mean temperature $T_n$ rather than a range or daily curve, temperature acts as a threshold: below the cutoff, no foragers go out, and all of them survive at the worker rate $S_w$, bypassing the rain calculation.
+\begin{align}
+	S_{f,n} & =\begin{cases}(1-R_n)\,S_f+R_n\,S_w & T_n\ge T_{\min}\\ S_w & T_n<T_{\min}\end{cases} \\
+	f_{k,n} & =\loss{n}\,S_{f,n}\,f_{k-1,n-1}=\cdots \nonumber \\
+	& =\boxed{f_{0,n-k}\prod_{j=n-k+1}^{n}\loss{j}\,S_{f,j}} \eqcite[eq:f]{\cite{anthropic2026claude}} \\
+	N_{f,n} & =\sum_{k\ge0}f_{k,n}
+\end{align}
+
+\section{Drones}
+Alongside the $E_n$ fertilized eggs, the queen lays unfertilized eggs, which go into the drone bucket. In Equation~\eqref{eq:Z}, $Z_n$ represents the proportion of all eggs laid on a given day that are unfertilized and the equation is based on DeGrandi-Hoffman et al.\ \cite{degrandi1989}. $Z_n$ is affected by a combination of day length and the previous day's forager count. Longer days, such as those in spring and summer, contribute to a higher proportion of unfertilized eggs. A high number of foragers signals a strong colony, which means that this colony is able to afford to produce unfertilized eggs, which is why forager count is also in the equation. Since $\log_{10}1=0$, when either day length falls below approximately ten hours or there are fewer than 1,667 foragers, no unfertilized eggs are laid. In these situations, either it is winter, when no drone eggs are laid, or the colony is so weak that it cannot afford to raise drones, which do not assist the colony. The constants in this equation are taken from DeGrandi-Hoffman et al.\ \cite{degrandi1989}.
+
+All unfertilized eggs go directly into the drone bucket. They remain in that bucket for 54 days \cite{rueppell2005}, before they leave to go to another hive. They survive with a probability of $S_d$, which is the same as $S_w$.
+\begin{align}
+	Z_n & =0.284\log_{10}\max(1,\ 0.1\,D_n)\cdot0.797\log_{10}\max(1,\ 0.0006\,N_{f,n-1}) \eqcite[eq:Z]{\cite{degrandi1989}} \\
+	d_{k,n} & =S_d\,d_{k-1,n-1}=\cdots=\boxed{d_{0,n-k}\,S_d^{k}},\qquad 0\le k\le t_d-1,\qquad d_{0,n}=\frac{Z_n}{1-Z_n}E_n \eqcite{\cite{anthropic2026claude}} \\
+	N_{d,n} & =\sum_{k=0}^{t_d-1}d_{k,n}=\sum_{k=0}^{t_d-1}d_{0,n-k}\,S_d^{k}
+\end{align}

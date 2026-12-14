@@ -1,0 +1,17 @@
+\begin{landscape}
+\section{Sensitivity Data}\label{app:sensitivity}
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{2.4pt}
+  \renewcommand{\arraystretch}{1.25}
+  \caption{One-at-a-time sensitivity data. The baseline row gives the number of adults $N_{a,n}$; every other row gives the sensitivity $\eta$ of that measure when one parameter changes by 10\%. The last column, mean\_2yr, is the sensitivity of the mean number of adults over two years, $\bar N_a$, shown in Figure~\ref{fig:sensitivity-tornado}; its baseline is $\bar N_a$.}
+  \label{tab:sensitivity}
+  \begin{tabular}{|l|c|*{14}{r}|rr|rr|r|}
+    \hline
+    Parameter & Change & \multicolumn{14}{c|}{$N_{a,n}$ on day $n$} & \multicolumn{2}{c|}{Min, year} & \multicolumn{2}{c|}{Max, year} & $\bar N_a$ \\
+    & & 50 & 100 & 150 & 200 & 250 & 300 & 350 & 400 & 450 & 500 & 550 & 600 & 650 & 700 & 1 & 2 & 1 & 2 & \\ \hline
+    \input{tables/sensitivity-oat.tex}
+  \end{tabular}
+\end{table}
+\end{landscape}

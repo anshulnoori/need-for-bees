@@ -1,0 +1,17 @@
+\section{Sudden Loss}
+Our model accounts for sudden loss using $\varepsilon_n$, the share of adults lost on day $n$. The worker and forager buckets are multiplied by $1-\varepsilon_n$, the probability that a bee survives the loss (Equations~\eqref{eq:w} and~\eqref{eq:f}). $\varepsilon_n$ can be set on any day to any value. Figure~\ref{fig:sudden-loss} displays a colony that loses 30\% of its adults on day 90 ($\varepsilon_{90}=0.3$) alongside a baseline colony with no loss. On day 90 the affected colony drops to 1,942 adults, compared to 2,719 in the baseline. After one month the affected colony has 14\% fewer adults than the baseline, and on day 180 it still has 8.7\% fewer, because fewer foragers mean the queen lays fewer eggs. Figure~\ref{fig:sudden-loss-hives} displays the hives needed on each day, $A_0/A_n$, for both colonies. On day 90 the affected colony needs 84 hives and the baseline needs 59. On day 180 the affected colony needs 14 hives and the baseline needs 13. For a crop that blooms during the loss, from day 76 to day 104, Equation~\eqref{eq:N_h} gives 67.75 hives for the affected colony and 58.14 hives for the baseline.
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{sudden-loss}
+    \caption{Adults $N_{w,n}+N_{f,n}$ and foragers $N_{f,n}$ for the affected colony ($\varepsilon_{90}=0.3$) and the baseline.}
+    \label{fig:sudden-loss}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{sudden-loss-hives}
+    \caption{Hives needed each day, $A_0/A_n$, from day 76 to day 104, for the affected colony and the baseline.}
+    \label{fig:sudden-loss-hives}
+  \end{minipage}
+\end{figure}

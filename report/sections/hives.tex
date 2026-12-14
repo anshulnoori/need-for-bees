@@ -1,0 +1,17 @@
+\section{Pollinating Twenty Acres}
+The objective of our model is to find the number of hives needed to pollinate a farm, so the last step is to determine the area the hive can pollinate. The area model takes crop-specific demand data (flowers per acre and daily bee visits needed per flower \cite{traynor}), which is declared at the start of the run, to determine how much area the hive can pollinate per day. These parameters give the total number of visits the hive must supply per acre. The model also determines the supply of visits the hive can produce based on the number of foragers on a given day, the probability of rain $R_n$ (the same one we use in the forager survival equation), the share of foragers working the crop, and the number of visits each forager makes per day. On days where $T_n<T_{\min}$, no visits are counted, as no foragers go out.
+
+The latter two parameters are taken from the literature as constants, and are crop-specific. Our source for the crop share $\varphi$, Topitzhofer \cite[Table~2.2]{topitzhofer2014}, measured the percentage of pollen caught in pollen traps at the hive entrance that was derived from the crop, and we assume that nectar foragers follow the same split. All of these parameters are set at the start of the run, allowing multiple crops to be simulated, but we use almonds, a common Davis crop, for our report.
+
+The area pollinated by the hive is given by visits supplied over visits needed per acre, averaged over the days of the bloom (days $n_1=45$ to $n_2=73$, February 15 to March 15, for almonds \cite[75--79]{mcgregor1976}), and the area of the farm is divided by this area to obtain the necessary number of hives (Figure~\ref{fig:hives-bloom}). Each hive is assumed to have the same population of foragers, which is consistent with a deterministic model if the hives are started with the same population at the same time. Since these are managed farm hives installed at the start of the run, this assumption should lead to minimal loss of accuracy.
+\begin{align}
+	A_n & =\begin{cases}\dfrac{\varphi\,v\,N_{f,n}\,(1-R_n)}{\rho\,q} & T_n\ge T_{\min}\\ 0 & T_n<T_{\min}\end{cases} \\
+	\bar A & =\frac{1}{n_2-n_1+1}\sum_{n=n_1}^{n_2}A_n \\
+	N_h & =\boxed{\frac{A_0}{\bar A}} \label{eq:N_h}
+\end{align}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth]{hives-bloom}
+  \caption{Worked example: $N_h$ over the almond bloom in Year 1 and Year 2.}
+  \label{fig:hives-bloom}
+\end{figure}

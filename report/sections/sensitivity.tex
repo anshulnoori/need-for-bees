@@ -1,0 +1,25 @@
+\section{Sensitivity Analysis}
+In our sensitivity analysis, we began by creating a baseline of, using our baseline data, what the adult population size would be daily for two years. Next, we altered specific variables by 10\%, both increasing and decreasing them, to evaluate how that variable would affect output. For survival rates, we instead changed the death rates by 10\%. These changes in output were recorded every fifty days over a two year period, as well as the minimum and maximum size of the adult bee population over each year. Claude was used to consider options for how to run the sensitivity analysis as well as write the code for the analysis itself and the graphs \cite{anthropic2026claude}.
+
+The variables we changed in our sensitivity analysis are $E_n$, $\bar r$, $1-S_f$, $1-S_w$, $T_{\min}$, $1-S_e$, $1-S_l$, $1-S_p$, and $\varepsilon_{90}$. The sensitivity score is determined by the (\% change in total adults)/(\% change in variable). Figure~\ref{fig:sensitivity-tornado} averages the number of adults over the entire 730 day period, and compares that with the baseline and the specific changed variable. A negative sensitivity score indicates that an increase in this given variable results in a lower adult population, as shown in variables such as $1-S_w$ and $\bar r$. On the other hand, positive sensitivity scores demonstrate that increasing a given variable also increases the adult bee population, which is shown in $T_{\min}$ and $E_n$. Table~\ref{tab:sensitivity} in Appendix~\ref{app:sensitivity} shows all data collected through sensitivity analysis.
+
+Changes in death rates for larvae, eggs, and pupae have minimal effects as a 10\% increase or decrease in these death rates causes changes of about 2\% or less. This, coupled with the small number of days spent in each of these categories, means an increase or decrease in those specific death rates doesn't largely influence the hive. Additionally, the one-time sudden loss on day 90 is also insignificant in changing population dynamics or size long term. The most significant effect is the egg-laying rate, as that directly leads to a higher number of adult bees. Secondarily, the forager death rate is also crucial, as it is relatively high so 10\% changes in this causes a greater change in the actual different number of bees dying. $T_{\min}$ and the worker bee death rate are next important, and both influence the death rate of the adult population, either through the number of bees subject to the high death rates of foragers or directly through worker death rate. $T_{\min}$ has its largest effect in winter, but also affects the colony during the rest of the year. Brood death rates and the sudden loss of 30\% of adult bees both have very minor effects.
+
+Figure~\ref{fig:sensitivity-time} tracks the sensitivity score daily for certain parameters, which demonstrates how specific variables only have an effect on the population certain times of year, while others are relatively constant. For example, increasing the $T_{\min}$ causes a major change as winter is beginning and ending, as that is the time when an altered $T_{\min}$ changes the amount of days that foragers will go outside, which determines if they have the forager death rate or the worker bee death rate. The egg-laying rate has, after the initial adjustment period over the first few months, a sensitivity score of about 2, because more eggs lead to more foragers, which raise egg laying further.
+
+Limitations of this sensitivity analysis include that only one variable is changed at a time, so interactions between these variables are ignored and only their individual effect is observed. Additionally, a $\pm10\%$ change, although typical, ignores biological limitations and realistic ranges for how these variables could change.
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{sensitivity-tornado}
+    \caption{$\eta$ of $\bar N_a$, each parameter changed by $\pm10\%$.}
+    \label{fig:sensitivity-tornado}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{sensitivity-time}
+    \caption{$\eta$ of $N_{a,n}$ for the five largest parameters.}
+    \label{fig:sensitivity-time}
+  \end{minipage}
+\end{figure}
